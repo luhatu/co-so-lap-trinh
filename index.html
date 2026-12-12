@@ -7,66 +7,72 @@
 <style>
 :root{
   --navy:#0F294A; --navy2:#1E3F66; --red:#A61C24; --red2:#C8232C;
-  --gold:#FBBF24; --bg:#F3F5F9; --card:#FFFFFF; --text:#1E293B; --muted:#475569; --line:#D9E0EA;
+  --bg:#F3F5F9; --card:#FFFFFF; --text:#1E293B; --muted:#475569; --line:#D9E0EA;
 }
 *{box-sizing:border-box}
-html{font-size:18px}
+html{font-size:17px}
 body{margin:0; font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
-  background:var(--bg); color:var(--text); line-height:1.6; min-height:100vh; display:flex; flex-direction:column}
+  background:var(--bg); color:var(--text); line-height:1.5; min-height:100vh; display:flex; flex-direction:column}
 
-/* ===== Hero ===== */
-.hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 100%); color:#fff;
-  border-bottom:4px solid var(--red); padding:56px 24px 96px; text-align:center}
-.logo{width:76px; height:76px; margin:0 auto 18px; border-radius:18px; background:#fff; border:3px solid var(--red);
+/* ===== Header gọn ===== */
+.hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 100%); color:#fff; border-bottom:4px solid var(--red)}
+.hero-in{max-width:1100px; margin:0 auto; padding:14px 24px; display:flex; align-items:center; gap:16px}
+.logo{width:54px; height:54px; flex:0 0 auto; border-radius:13px; background:#fff; border:2px solid var(--red);
   display:flex; flex-direction:column; align-items:center; justify-content:center}
-.logo .l1{color:var(--navy); font-weight:800; font-size:1.2rem; line-height:1}
-.logo .l2{color:var(--red); font-weight:700; font-size:.8rem}
-.school{font-size:.85rem; color:#CBD5E1; letter-spacing:.04em}
-.course{display:inline-block; margin:12px 0 10px; font-size:.78rem; text-transform:uppercase; letter-spacing:.08em;
-  background:var(--red); padding:3px 14px; border-radius:6px; font-weight:700}
-h1{margin:6px 0 8px; font-size:2.1rem; line-height:1.25; letter-spacing:-.01em}
-.sub{margin:0 auto; max-width:640px; color:#CBD5E1; font-size:.95rem}
+.logo .l1{color:var(--navy); font-weight:800; font-size:.9rem; line-height:1}
+.logo .l2{color:var(--red); font-weight:700; font-size:.6rem}
+.hero-txt{min-width:0}
+.meta{display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px}
+.course{font-size:.68rem; text-transform:uppercase; letter-spacing:.07em; background:var(--red); padding:1px 9px; border-radius:6px; font-weight:700}
+.school{font-size:.78rem; color:#CBD5E1}
+h1{margin:2px 0 0; font-size:1.35rem; line-height:1.25; letter-spacing:-.01em}
 
 /* ===== Danh sách chương ===== */
-main{width:100%; max-width:1100px; margin:-56px auto 0; padding:0 24px 40px; flex:1}
-.grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px}
-.card{display:flex; flex-direction:column; background:var(--card); border:1px solid var(--line); border-radius:16px;
-  padding:24px; text-decoration:none; color:inherit; box-shadow:0 6px 18px rgba(15,41,74,.08);
+main{width:100%; max-width:1100px; margin:0 auto; padding:22px 24px 12px; flex:1}
+.lead{margin:0 0 14px; color:var(--muted); font-size:.9rem}
+.grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px}
+.card{display:flex; flex-direction:column; background:var(--card); border:1px solid var(--line); border-radius:14px;
+  padding:18px; text-decoration:none; color:inherit; box-shadow:0 4px 14px rgba(15,41,74,.07);
   transition:transform .15s, box-shadow .15s, border-color .15s}
-.card:hover,.card:focus-visible{transform:translateY(-4px); box-shadow:0 12px 26px rgba(15,41,74,.16); border-color:var(--red); outline:none}
-.num{width:48px; height:48px; border-radius:12px; background:var(--navy); color:#fff; font-weight:800; font-size:1.05rem;
+.card:hover,.card:focus-visible{transform:translateY(-3px); box-shadow:0 10px 22px rgba(15,41,74,.15); border-color:var(--red); outline:none}
+.card-top{display:flex; align-items:center; gap:12px}
+.num{width:42px; height:42px; flex:0 0 auto; border-radius:11px; background:var(--navy); color:#fff; font-weight:800; font-size:.95rem;
   display:grid; place-items:center; border-bottom:3px solid var(--red)}
-.card h2{margin:14px 0 4px; font-size:1.1rem; line-height:1.35; color:var(--navy)}
-.tag{font-size:.75rem; font-weight:700; color:var(--red); text-transform:uppercase; letter-spacing:.06em}
-.card ul{margin:12px 0 18px; padding-left:1.1rem; color:var(--muted); font-size:.85rem; flex:1}
-.card li{margin:2px 0}
-.go{align-self:flex-start; background:var(--red); color:#fff; font-weight:700; font-size:.85rem; padding:8px 16px; border-radius:10px}
+.tag{font-size:.7rem; font-weight:700; color:var(--red); text-transform:uppercase; letter-spacing:.06em}
+.card h2{margin:2px 0 0; font-size:1rem; line-height:1.3; color:var(--navy)}
+.card ul{margin:12px 0 14px; padding-left:1.1rem; color:var(--muted); font-size:.82rem; flex:1}
+.card li{margin:1px 0}
+.go{align-self:flex-start; background:var(--red); color:#fff; font-weight:700; font-size:.82rem; padding:7px 14px; border-radius:9px}
 .card:hover .go{background:var(--red2)}
 
-.note{margin:28px 0 0; text-align:center; font-size:.82rem; color:var(--muted)}
+.note{margin:14px 0 0; text-align:center; font-size:.78rem; color:var(--muted)}
 .kbd{display:inline-block; border:1px solid #94A3B8; border-radius:5px; padding:0 6px; font-family:Consolas,monospace; background:#fff}
-footer{text-align:center; padding:18px 24px; font-size:.8rem; color:#94A3B8; border-top:1px solid var(--line)}
+footer{text-align:center; padding:10px 24px; font-size:.75rem; color:#94A3B8; border-top:1px solid var(--line)}
 
-@media (max-width:900px){ .grid{grid-template-columns:1fr} h1{font-size:1.6rem} .hero{padding:40px 20px 88px} }
+@media (max-width:900px){ .grid{grid-template-columns:1fr} h1{font-size:1.15rem} .hero-in,main{padding-left:16px; padding-right:16px} }
 </style>
 </head>
 <body>
 
 <header class="hero">
-  <div class="logo"><span class="l1">HUB</span><span class="l2">1976</span></div>
-  <div class="school">Trường Đại học Ngân hàng TP.HCM</div>
-  <span class="course">Cơ sở lập trình</span>
-  <h1>Bài giảng điện tử Cơ sở lập trình</h1>
-  <p class="sub">Ngôn ngữ lập trình C/C++ từ nền tảng đến cấu trúc điều khiển. Chọn một chương bên dưới để bắt đầu học.</p>
+  <div class="hero-in">
+    <div class="logo"><span class="l1">HUB</span><span class="l2">1976</span></div>
+    <div class="hero-txt">
+      <div class="meta"><span class="course">Cơ sở lập trình</span><span class="school">Trường Đại học Ngân hàng TP.HCM</span></div>
+      <h1>Bài giảng điện tử Cơ sở lập trình</h1>
+    </div>
+  </div>
 </header>
 
 <main>
+  <p class="lead">Ngôn ngữ lập trình C/C++ từ nền tảng đến cấu trúc điều khiển. Chọn một chương để bắt đầu học.</p>
   <div class="grid">
 
     <a class="card" href="Chuong_I_-_Tong_quan_ve_lap_trinh.html">
-      <div class="num">I</div>
-      <h2>Tổng quan về lập trình và ngôn ngữ lập trình</h2>
-      <span class="tag">Chương I · 5 mục</span>
+      <div class="card-top">
+        <div class="num">I</div>
+        <div><span class="tag">Chương I · 5 mục</span><h2>Tổng quan về lập trình và ngôn ngữ lập trình</h2></div>
+      </div>
       <ul>
         <li>Khái niệm cơ bản</li>
         <li>Biểu diễn thuật toán</li>
@@ -78,9 +84,10 @@ footer{text-align:center; padding:18px 24px; font-size:.8rem; color:#94A3B8; bor
     </a>
 
     <a class="card" href="Chuong_II_-_Cac_thanh_phan_cua_ngon_ngu_lap_trinh_C_C__.html">
-      <div class="num">II</div>
-      <h2>Các thành phần của ngôn ngữ lập trình C/C++</h2>
-      <span class="tag">Chương II · 6 mục</span>
+      <div class="card-top">
+        <div class="num">II</div>
+        <div><span class="tag">Chương II · 6 mục</span><h2>Các thành phần của ngôn ngữ lập trình C/C++</h2></div>
+      </div>
       <ul>
         <li>Cấu trúc &amp; từ vựng</li>
         <li>Kiểu dữ liệu, biến, hằng</li>
@@ -93,9 +100,10 @@ footer{text-align:center; padding:18px 24px; font-size:.8rem; color:#94A3B8; bor
     </a>
 
     <a class="card" href="Chuong_III_-_Cau_truc_dieu_khien_-_Copy.html">
-      <div class="num">III</div>
-      <h2>Cấu trúc điều khiển</h2>
-      <span class="tag">Chương III · 5 mục</span>
+      <div class="card-top">
+        <div class="num">III</div>
+        <div><span class="tag">Chương III · 5 mục</span><h2>Cấu trúc điều khiển</h2></div>
+      </div>
       <ul>
         <li>Rẽ nhánh: if &amp; if...else</li>
         <li>Rẽ nhánh: switch &amp; goto</li>
