@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chương III: Cấu trúc điều khiển – HUB</title>
+<style>
+/* ===================== NỀN TẢNG (chạy offline, không dùng CDN) ===================== */
+:root{
+  --navy:#0F294A; --navy2:#1E3F66; --red:#A61C24; --red2:#C8232C;
+  --gold:#D97706; --gold-bg:#FEF3C7; --bg:#F3F5F9; --card:#FFFFFF;
+  --text:#1E293B; --muted:#475569; --line:#D9E0EA;
+  --green:#047857; --green-bg:#ECFDF5; --rose:#BE123C; --rose-bg:#FFF1F2;
+  --sky:#0369A1; --sky-bg:#F0F9FF; --code-bg:#0F172A;
+}
+html{font-size:18px; scroll-behavior:smooth}
+html[data-fs="-1"]{font-size:16px}
+html[data-fs="1"]{font-size:20px}
+html[data-fs="2"]{font-size:22px}
+*{box-sizing:border-box}
+body{margin:0; font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:var(--bg); color:var(--text); line-height:1.6}
+code,pre,.mono{font-family:Consolas,"Cascadia Mono","Courier New",monospace}
+b,strong{color:inherit}
+.wrap{max-width:1320px; margin:0 auto; padding:0 32px}
+.hidden{display:none !important}
+
+/* ===================== HEADER ===================== */
+.topbar{position:sticky; top:0; z-index:50; background:var(--navy); color:#fff;
+  border-bottom:4px solid var(--red); box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.top-row{display:flex; align-items:center; justify-content:space-between; gap:16px; padding:12px 0 8px; min-width:0}
+.brand{display:flex; align-items:center; gap:12px; min-width:0; flex:1 1 auto}
+.brand > div:last-child{min-width:0}
+.logo{width:50px; height:50px; border-radius:12px; background:#fff; border:2px solid var(--red);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; flex-shrink:0}
+.logo .l1{color:var(--navy); font-weight:800; font-size:.8rem; line-height:1}
+.logo .l2{color:var(--red); font-weight:700; font-size:.55rem}
+.course{font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; background:var(--red);
+  padding:2px 10px; border-radius:6px; font-weight:700}
+.school{font-size:.78rem; color:#CBD5E1; margin-left:8px}
+.brand h1{margin:2px 0 0; font-size:1.12rem; font-weight:700; letter-spacing:-.01em; line-height:1.3}
+.top-tools{display:flex; align-items:center; gap:10px; flex:0 0 auto}
+.progress{background:var(--navy2); border:1px solid rgba(255,255,255,.12); border-radius:12px; padding:7px 12px; min-width:210px}
+.progress .ptxt{font-size:.72rem; color:#CBD5E1; display:flex; justify-content:space-between; gap:10px; white-space:nowrap}
+.progress .ptxt b{color:#FBBF24}
+.pbar{height:8px; background:#334155; border-radius:99px; overflow:hidden; margin-top:5px}
+.pbar div{height:100%; width:0; background:linear-gradient(90deg,#FBBF24,var(--red2)); transition:width .3s}
+.fs{display:flex; gap:4px; background:var(--navy2); border-radius:10px; padding:4px; border:1px solid rgba(255,255,255,.12)}
+.fs button{background:transparent; color:#fff; border:0; font:inherit; font-weight:700; padding:4px 10px; border-radius:7px; cursor:pointer; font-size:.85rem}
+.fs button:hover{background:rgba(255,255,255,.15)}
+nav.tabs{display:flex; gap:2px; padding:4px 0 12px; align-items:center; min-width:0}
+.tab{display:flex; align-items:center; gap:5px; padding:6px 7px; flex:0 1 auto; min-width:0; border-radius:12px; color:#E2E8F0;
+  background:transparent; border:0; cursor:pointer; font:inherit; font-size:.8rem; font-weight:600; white-space:nowrap}
+.tab .tl{overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0}
+.tab:hover{background:rgba(255,255,255,.1)}
+.tab .n{flex:0 0 auto; width:22px; height:22px; border-radius:50%; background:rgba(255,255,255,.2); display:grid; place-items:center; font-size:.8rem; font-weight:800}
+.tab.on{background:#fff; color:var(--navy)}
+.tab.on .n{background:var(--red); color:#fff}
+.tab.seen:not(.on) .n{background:#10B981; color:#fff}
+.tab.star .n{background:#F59E0B; color:var(--navy)}
+.sep{color:#64748B; font-size:.8rem; flex:0 0 auto}
+.kbd-hint{font-size:.72rem; color:#94A3B8; white-space:nowrap; flex:0 0 auto}
+.kbd{display:inline-block; border:1px solid #64748B; border-radius:5px; padding:0 6px; font-family:Consolas,monospace; color:#E2E8F0}
+
+/* Nút thu gọn / mở lại phần tiêu đề */
+.header-toggle{font:inherit; font-size:.75rem; font-weight:700; color:#E2E8F0;
+  background:var(--navy2); border:1px solid rgba(255,255,255,.22); border-radius:8px;
+  padding:6px 8px; cursor:pointer; white-space:nowrap; flex:0 0 auto; margin-left:auto; transition:background .15s}
+.header-toggle:hover{background:#31557F}
+.topbar.collapsed .top-row{display:none}
+@media (max-width:1340px){
+  .wrap{padding:0 20px}
+  .tab{font-size:.74rem; padding:6px 5px; gap:4px}
+  .tab .n{width:20px; height:20px; font-size:.7rem}
+  .header-toggle{font-size:.7rem; padding:6px 7px}
+}
+@media (max-width:1100px){
+  .top-row{flex-wrap:wrap}
+  .brand{flex:1 1 100%}
+}
+@media (max-width:700px){
+  .kbd-hint{display:none}
+  nav.tabs{overflow-x:auto}
+  .tab{flex:0 0 auto}
+}
+
+/* ===================== KHỐI NỘI DUNG ===================== */
+main{padding:30px 0 10px}
+.card{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:28px 34px; margin-bottom:26px;
+  box-shadow:0 1px 3px rgba(15,41,74,.06)}
+.hero{position:relative; overflow:hidden}
+.hero::after{content:""; position:absolute; right:-60px; top:-60px; width:220px; height:220px; border-radius:50%; background:rgba(15,41,74,.05)}
+.eyebrow{display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-size:.78rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em}
+.eyebrow .tag{background:#FEF2F2; color:var(--red); border:1px solid #FECACA; border-radius:8px; padding:2px 10px}
+.eyebrow .tag2{color:var(--navy)}
+h2{font-size:2rem; color:var(--navy); margin:8px 0 6px; font-weight:800; letter-spacing:-.02em}
+.lead{color:var(--muted); font-size:1.02rem; max-width:920px; margin:0}
+.card-head{display:flex; gap:16px; align-items:center; border-bottom:1px solid var(--line); padding-bottom:14px; margin-bottom:22px}
+.num{width:50px; height:50px; border-radius:13px; background:var(--navy); color:#fff; font-weight:800; display:grid; place-items:center; flex-shrink:0; font-size:1.05rem}
+.num.red{background:var(--red)}
+.num.gold{background:var(--gold)}
+h3{margin:0; font-size:1.4rem; color:var(--navy); line-height:1.3}
+h4{margin:0 0 8px; font-size:1.1rem; color:var(--navy)}
+.sub{color:var(--muted); font-size:.88rem}
+.slide-ref{font-size:.72rem; color:#475569; background:#EEF2F7; border-radius:6px; padding:2px 8px; font-weight:700; white-space:nowrap; vertical-align:middle}
+.grid{display:grid; gap:20px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media (max-width:1000px){ .g3,.g4,.g5{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:700px){ .g2,.g3,.g4,.g5{grid-template-columns:1fr} .wrap{padding:0 16px} .card{padding:20px} }
+.box{border:1px solid var(--line); border-radius:14px; padding:18px 20px; background:#F8FAFC}
+.box.white{background:#fff}
+.box p{margin:6px 0 0}
+.def{border-left:6px solid var(--gold); background:#FFFBEB; border-radius:0 14px 14px 0; padding:18px 24px}
+.def.navy{border-color:var(--navy); background:#EFF6FF}
+.def.red{border-color:var(--red); background:#FEF2F2}
+.def .lbl{font-size:.75rem; text-transform:uppercase; letter-spacing:.05em; font-weight:800; color:#92400E; margin-bottom:4px}
+.def.navy .lbl{color:var(--navy)}
+.def.red .lbl{color:var(--red)}
+.def .big{font-size:1.12rem; font-weight:500; margin:0}
+.example{margin-top:10px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 14px; font-size:.9rem; color:#334155}
+.example .h{font-weight:700; color:var(--gold)}
+.remember{background:linear-gradient(135deg,#FFFBEB,#FFF7ED); border:2px solid #FCD34D; border-radius:16px; padding:20px 26px}
+.remember h4{color:#92400E; display:flex; gap:8px; align-items:center}
+.remember ul{margin:6px 0 0; padding-left:22px}
+.remember li{margin:4px 0}
+.ext{border:2px dashed #94A3B8; background:#F8FAFC; border-radius:14px; padding:16px 20px; font-size:.92rem}
+.ext .lbl{display:inline-block; font-size:.72rem; font-weight:800; text-transform:uppercase; letter-spacing:.05em; background:#E2E8F0; color:#334155; border-radius:6px; padding:1px 8px; margin-bottom:6px}
+.warn{background:var(--rose-bg); border:1px solid #FECDD3; border-radius:14px; padding:16px 20px}
+.warn h4{color:var(--rose)}
+.ok{background:var(--green-bg); border:1px solid #A7F3D0; border-radius:14px; padding:16px 20px}
+.ok h4{color:var(--green)}
+.objectives{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-top:18px}
+@media (max-width:1000px){.objectives{grid-template-columns:repeat(2,1fr)}}
+.obj{background:#F8FAFC; border:1px solid var(--line); border-radius:14px; padding:14px 16px; font-size:.9rem}
+.obj .k{font-size:.72rem; font-weight:800; color:var(--red); text-transform:uppercase}
+
+/* Nút */
+.btn{font:inherit; font-size:.88rem; font-weight:600; border:1px solid #CBD5E1; background:#fff; color:var(--text);
+  padding:8px 16px; border-radius:10px; cursor:pointer; transition:all .15s; display:inline-flex; align-items:center; gap:6px}
+.btn:hover{border-color:var(--navy); color:var(--navy)}
+.btn.primary{background:var(--red); color:#fff; border-color:var(--red)}
+.btn.primary:hover{background:var(--red2); color:#fff}
+.btn.navy,.btn.active{background:var(--navy); color:#fff; border-color:var(--navy)}
+.btn.navy:hover{background:var(--navy2); color:#fff}
+.btn:disabled{opacity:.4; cursor:not-allowed}
+.btn.sm{font-size:.8rem; padding:5px 11px}
+.btnrow{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+input[type=number],input[type=text],select{font:inherit; font-size:.95rem; padding:6px 10px; border:1px solid #CBD5E1; border-radius:9px; background:#fff; color:var(--text)}
+input[type=number],input[type=text]{width:110px; font-family:Consolas,monospace; font-weight:700; text-align:center}
+input:focus,select:focus{outline:2px solid #93C5FD; border-color:var(--navy)}
+label.inl{display:inline-flex; align-items:center; gap:8px; font-weight:600}
+
+/* Code */
+.code{background:var(--code-bg); color:#E2E8F0; border-radius:12px; padding:12px 6px; font-size:.86rem; line-height:1.65; overflow-x:auto; font-family:Consolas,"Cascadia Mono","Courier New",monospace}
+.code .ln{padding:1px 12px; border-left:4px solid transparent; white-space:pre; border-radius:4px; transition:background .2s}
+.code .ln.on{background:rgba(245,158,11,.3); border-left-color:#F59E0B; color:#FEF08A}
+.code .ln.on *{color:#FEF08A !important}
+.k{color:#F472B6; font-weight:700}
+.s{color:#86EFAC}
+.c{color:#94A3B8; font-style:italic}
+.ty{color:#7DD3FC}
+.nu{color:#FDBA74}
+.pp{color:#C4B5FD}
+.err-hl{color:#FCA5A5; font-weight:800; background:rgba(239,68,68,.25); border-radius:4px; padding:0 4px}
+.term{background:#000; color:#D1FAE5; border-radius:10px; padding:10px 14px; font-family:Consolas,monospace; font-size:.85rem; white-space:pre-wrap}
+
+/* Phòng thí nghiệm */
+.lab{border:2px solid #C7D2FE; box-shadow:0 6px 20px rgba(15,41,74,.07)}
+.lab-ctl{display:flex; flex-wrap:wrap; gap:14px; align-items:center; background:#F8FAFC; border:1px solid var(--line); border-radius:14px; padding:14px 18px}
+.lab-ctl .grp{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+.lab-ctl .div{width:1px; height:30px; background:var(--line)}
+.status{display:flex; justify-content:space-between; align-items:center; gap:12px; background:#EFF6FF; border:1px solid #BFDBFE; border-radius:12px; padding:12px 16px; margin:14px 0; flex-wrap:wrap}
+.status .msg{font-weight:600; color:var(--navy)}
+.status .stp{font-size:.78rem; color:var(--muted); font-weight:700; margin-right:8px}
+.badge-out{font-family:Consolas,monospace; font-weight:700; font-size:.88rem; border-radius:9px; padding:6px 12px; border:1px solid var(--line); background:#fff; color:var(--muted); white-space:nowrap}
+.badge-out.inf{background:#D1FAE5; border-color:#6EE7B7; color:#065F46}
+.badge-out.none{background:#FFE4E6; border-color:#FDA4AF; color:#9F1239}
+.badge-out.one{background:#DBEAFE; border-color:#93C5FD; color:var(--navy)}
+.panel{background:#F8FAFC; border:1px solid var(--line); border-radius:14px; padding:14px 16px; display:flex; flex-direction:column}
+.panel-h{display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding-bottom:8px; margin-bottom:10px; gap:8px}
+.panel-h .tt{font-weight:800; color:var(--navy); font-size:.95rem}
+.pchip{color:#fff; border-radius:6px; padding:1px 8px; font-size:.72rem; margin-right:6px; font-weight:800}
+
+/* Sơ đồ khối SVG */
+.flow-wrap{background:#fff; border:1px solid var(--line); border-radius:12px; padding:8px; flex-grow:1; display:flex; align-items:center; justify-content:center}
+.flow-wrap svg{width:100%; height:auto; max-width:480px}
+.fn rect,.fn polygon,.fn path{fill:#FEF9C3; stroke:#A61C24; stroke-width:2; transition:all .25s}
+.fn text{fill:#991B1B; font-weight:700; font-family:"Segoe UI",Arial,sans-serif}
+.fn.on rect,.fn.on polygon,.fn.on path{fill:#FDE68A; stroke:#D97706; stroke-width:4; filter:drop-shadow(0 0 6px rgba(217,119,6,.6))}
+.fn.on text{fill:#78350F; font-weight:800}
+.fe{stroke:#A61C24; stroke-width:2; fill:none; marker-end:url(#arr); transition:all .25s}
+.fe.on{stroke:#D97706; stroke-width:4.5; marker-end:url(#arrOn)}
+.flab{font-size:11px; font-weight:800; font-family:"Segoe UI",Arial,sans-serif}
+
+/* Bảng vết */
+table.trace{width:100%; border-collapse:collapse; font-size:.88rem; background:#fff}
+table.trace th,table.trace td{border:1px solid var(--line); padding:6px 10px; text-align:center}
+table.trace th{background:var(--navy); color:#fff; font-weight:700}
+table.trace tr.last td{background:var(--gold-bg); font-weight:700}
+table.trace td.op{text-align:left}
+
+/* Tab con trong thẻ */
+.subtabs{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px}
+.subtab{font:inherit; font-size:.88rem; font-weight:700; border:2px solid var(--line); background:#fff; color:var(--navy); padding:8px 14px; border-radius:11px; cursor:pointer}
+.subtab:hover{border-color:var(--navy)}
+.subtab.on{background:var(--navy); color:#fff; border-color:var(--navy)}
+
+/* Trắc nghiệm */
+.q{background:#F8FAFC; border:1px solid var(--line); border-radius:16px; padding:18px 20px; margin-bottom:14px}
+.q .qh{display:flex; gap:10px; align-items:flex-start; font-weight:700; color:var(--navy); margin-bottom:12px}
+.q .qn{flex-shrink:0; background:var(--navy); color:#fff; border-radius:8px; padding:1px 9px; font-size:.85rem}
+.q .lvl{flex-shrink:0; font-size:.7rem; font-weight:800; border-radius:6px; padding:2px 8px; margin-left:auto; text-transform:uppercase}
+.lvl.Nhớ{background:#E0E7FF; color:#3730A3}
+.lvl.Hiểu{background:#FEF3C7; color:#92400E}
+.lvl.Vận{background:#DCFCE7; color:#166534}
+.opts{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+@media (max-width:800px){.opts{grid-template-columns:1fr}}
+.opt{text-align:left; display:flex; gap:12px; align-items:center; border:2px solid var(--line); background:#fff; border-radius:12px; padding:11px 14px; cursor:pointer; font:inherit; font-size:.93rem; color:var(--text)}
+.opt:hover:not(:disabled){border-color:var(--navy)}
+.opt .L{width:28px; height:28px; border-radius:50%; background:#EEF2F7; display:grid; place-items:center; font-weight:800; font-size:.8rem; flex-shrink:0}
+.opt.right{border-color:#10B981; background:#ECFDF5; color:#065F46; font-weight:700}
+.opt.right .L{background:#059669; color:#fff}
+.opt.wrong{border-color:#F43F5E; background:#FFF1F2; color:#9F1239}
+.opt.wrong .L{background:#E11D48; color:#fff}
+.opt.dim{opacity:.55}
+.opt:disabled{cursor:default}
+.explain{margin-top:12px; border-radius:12px; padding:10px 14px; font-size:.9rem}
+.explain.good{background:#D1FAE5; color:#064E3B; border:1px solid #A7F3D0}
+.explain.bad{background:#FFFBEB; color:#78350F; border:1px solid #FDE68A}
+.scorebox{background:var(--navy); color:#fff; border-radius:16px; padding:14px 20px; display:flex; align-items:center; gap:18px}
+.scorebox .sc{font-size:1.8rem; font-weight:800; color:#FBBF24; line-height:1.1}
+.scorebox .sl{font-size:.78rem; color:#CBD5E1}
+.mini{border:2px solid #C7D2FE; background:#F5F7FF; border-radius:16px; padding:20px 24px}
+.mini h4{display:flex; justify-content:space-between; align-items:center; gap:10px}
+.mini .q{background:#fff}
+
+/* Bài tập ghép & thực hành code */
+.match-row{display:grid; grid-template-columns:220px 1fr 40px; gap:12px; align-items:center; padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:#fff; margin-bottom:8px}
+.match-row.good{background:#ECFDF5; border-color:#6EE7B7}
+.match-row.bad{background:#FFF1F2; border-color:#FDA4AF}
+.match-row .mk{font-weight:800; text-align:center}
+.result{margin-top:10px; font-weight:700; border-radius:10px; padding:8px 14px}
+.result.good{background:#D1FAE5; color:#065F46}
+.result.bad{background:#FFE4E6; color:#9F1239}
+
+.ex-item{border:1px solid var(--line); border-radius:14px; background:#F8FAFC; padding:16px 20px; margin-bottom:14px}
+.ex-head{display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap}
+.ex-title{font-weight:800; color:var(--navy); font-size:1rem}
+
+/* Sơ đồ tư duy & Bảng */
+.mm-center{text-align:center; margin-bottom:18px}
+.mm-center span{display:inline-block; background:var(--navy); color:#fff; font-weight:800; border-radius:16px; padding:12px 26px; font-size:1.1rem; border:3px solid var(--red)}
+.mm-branch{border-radius:16px; padding:16px 18px; border-top:6px solid}
+.mm-branch h4{margin-bottom:6px}
+.mm-branch ul{margin:0; padding-left:20px; font-size:.88rem}
+.mm-branch li{margin:3px 0}
+table.gloss{width:100%; border-collapse:collapse; font-size:.9rem}
+table.gloss th,table.gloss td{border-bottom:1px solid var(--line); padding:7px 10px; text-align:left}
+table.gloss th{background:#F1F5F9; color:var(--navy)}
+table.gloss td:nth-child(2){font-family:Consolas,monospace; color:var(--red)}
+
+/* Điều hướng cuối */
+.footnav{display:flex; justify-content:space-between; align-items:center; gap:14px; border-top:1px solid var(--line); padding:22px 0 8px; margin-top:10px}
+.footnav .mid{font-size:.82rem; color:#64748B}
+footer{border-top:1px solid var(--line); background:#fff; margin-top:30px; padding:16px 0; font-size:.8rem; color:#64748B}
+footer .wrap{display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap}
+.fade{animation:fade .3s ease-out}
+@keyframes fade{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+</style>
+</head>
+<body>
+
+<!-- ============================== HEADER ============================== -->
+<header class="topbar">
+  <div class="wrap">
+    <div class="top-row" id="header-top-row">
+      <div class="brand">
+        <div class="logo"><span class="l1">HUB</span><span class="l2">1976</span></div>
+        <div>
+          <span class="course">Cơ sở lập trình</span><span class="school">Trường Đại học Ngân hàng TP.HCM</span>
+          <h1>Chương III: Cấu trúc điều khiển</h1>
+        </div>
+      </div>
+      <div class="top-tools">
+        <div class="progress" title="Tiến độ học tập (được lưu trên máy này)">
+          <div class="ptxt"><span>Đã xem: <b id="p-seen">1/5</b> mục</span><span>Trắc nghiệm: <b id="p-quiz">0/16</b></span></div>
+          <div class="pbar"><div id="p-bar"></div></div>
+        </div>
+        <div class="fs" title="Cỡ chữ (dùng khi trình chiếu)">
+          <button onclick="changeFont(-1)" aria-label="Giảm cỡ chữ">A−</button>
+          <button onclick="changeFont(1)" aria-label="Tăng cỡ chữ">A+</button>
+        </div>
+        <span class="kbd-hint">Chuyển phần: <span class="kbd">←</span> <span class="kbd">→</span></span>
+      </div>
+    </div>
+    <nav class="tabs" aria-label="Các phần bài giảng">
+      <button class="tab" data-i="0" onclick="goTo(0)"><span class="n">1</span><span class="tl">Rẽ nhánh: if &amp; if...else</span></button><span class="sep">›</span>
+      <button class="tab" data-i="1" onclick="goTo(1)"><span class="n">2</span><span class="tl">Rẽ nhánh: switch &amp; goto</span></button><span class="sep">›</span>
+      <button class="tab" data-i="2" onclick="goTo(2)"><span class="n">3</span><span class="tl">Vòng lặp: for, while, do...while</span></button><span class="sep">›</span>
+      <button class="tab" data-i="3" onclick="goTo(3)"><span class="n">4</span><span class="tl">break, continue &amp; Thực hành</span></button><span class="sep">›</span>
+      <button class="tab star" data-i="4" onclick="goTo(4)"><span class="n">★</span><span class="tl">Ôn tập &amp; Tổng kết</span></button>
+      <button type="button" class="header-toggle" id="header-toggle"
+        onclick="toggleHeader()" aria-expanded="true" aria-controls="header-top-row">
+        Thu gọn tiêu đề
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ================================================================
+     PHẦN 1: CẤU TRÚC RẼ NHÁNH – IF & IF...ELSE (Slides 3–10, 20–22)
+     ================================================================ -->
+<section class="sec" id="sec-0">
+  <div class="card hero">
+    <div class="eyebrow"><span class="tag">Phần 1 / 4 · Slides 3 – 10</span><span class="tag2">Cấu trúc rẽ nhánh</span></div>
+    <h2>1. Câu lệnh điều kiện if và if ... else</h2>
+    <p class="lead">Mặc định các lệnh trong C thực hiện tuần tự từ trên xuống. Để chương trình biết <b>chọn hướng xử lý tùy theo điều kiện</b>, ta dùng cấu trúc rẽ nhánh và cấu trúc lặp.</p>
+    <div class="objectives">
+      <div class="obj"><div class="k">Mục tiêu 1</div>Nắm cú pháp, lưu đồ và nguyên tắc ghép cặp <code>if ... else</code> lồng nhau.</div>
+      <div class="obj"><div class="k">Mục tiêu 2</div>Sử dụng thành thạo cấu trúc <code>switch ... case</code>, <code>break</code> và hiểu rõ toán tử <code>goto</code>.</div>
+      <div class="obj"><div class="k">Mục tiêu 3</div>Phân biệt và vận dụng 3 vòng lặp: <code>for</code>, <code>while</code>, <code>do ... while</code>.</div>
+      <div class="obj"><div class="k">Mục tiêu 4</div>Điều khiển luồng lặp bằng <code>break</code>, <code>continue</code> và giải trọn bộ bài tập thực hành.</div>
+    </div>
+  </div>
+
+  <!-- 1.1 Cú pháp & lưu đồ -->
+  <div class="card">
+    <div class="card-head">
+      <div class="num">1.1</div>
+      <div><h3>Cú pháp và lưu đồ khối của if và if ... else <span class="slide-ref">Slides 4 – 5</span></h3>
+        <div class="sub">Biểu thức logic trong C: bằng 0 là <b>Sai (False)</b>, khác 0 là <b>Đúng (True)</b></div></div>
+    </div>
+    <div class="grid g2">
+      <div class="box white">
+        <h4>Dạng 1: Câu lệnh <code>if</code> (thiếu)</h4>
+        <div class="code" style="margin:10px 0">
+<div class="ln"><span class="k">if</span> (&lt;BT Logic&gt;)</div>
+<div class="ln">    &lt;Lệnh&gt;;</div>
+        </div>
+        <svg viewBox="0 0 360 210" style="width:100%;max-width:340px;display:block;margin:8px auto" aria-label="Lưu đồ if">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#A61C24"/></marker>
+            <marker id="arrOn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#D97706"/></marker>
+          </defs>
+          <line class="fe" x1="110" y1="6" x2="110" y2="30"/>
+          <polygon points="110,32 185,68 110,104 35,68" fill="#FEF9C3" stroke="#A61C24" stroke-width="2"/>
+          <text x="110" y="73" text-anchor="middle" font-size="13" font-weight="700" fill="#991B1B">&lt;BT Logic&gt;</text>
+          <line class="fe" x1="185" y1="68" x2="232" y2="68"/>
+          <text class="flab" x="193" y="60" fill="#047857">Đúng</text>
+          <rect x="234" y="48" width="110" height="40" fill="#FEF9C3" stroke="#A61C24" stroke-width="2"/>
+          <text x="289" y="73" text-anchor="middle" font-size="13" font-weight="700" fill="#991B1B">&lt;Lệnh&gt;</text>
+          <polyline class="fe" points="289,88 289,165 114,165"/>
+          <line class="fe" x1="110" y1="104" x2="110" y2="195"/>
+          <text class="flab" x="82" y="132" fill="#BE123C">Sai</text>
+        </svg>
+        <p class="sub">Nếu <code>&lt;BT Logic&gt;</code> đúng thì thực hiện <code>&lt;Lệnh&gt;</code>, ngược lại bỏ qua.</p>
+      </div>
+
+      <div class="box white">
+        <h4>Dạng 2: Câu lệnh <code>if ... else</code> (đủ)</h4>
+        <div class="code" style="margin:10px 0">
+<div class="ln"><span class="k">if</span> (&lt;BT Logic&gt;)</div>
+<div class="ln">    &lt;Lệnh 1&gt;;</div>
+<div class="ln"><span class="k">else</span></div>
+<div class="ln">    &lt;Lệnh 2&gt;;</div>
+        </div>
+        <svg viewBox="0 0 360 210" style="width:100%;max-width:340px;display:block;margin:8px auto" aria-label="Lưu đồ if else">
+          <line class="fe" x1="180" y1="6" x2="180" y2="26"/>
+          <polygon points="180,28 255,62 180,96 105,62" fill="#FEF9C3" stroke="#A61C24" stroke-width="2"/>
+          <text x="180" y="67" text-anchor="middle" font-size="13" font-weight="700" fill="#991B1B">&lt;BT Logic&gt;</text>
+          <polyline class="fe" points="105,62 65,62 65,112"/>
+          <text class="flab" x="72" y="54" fill="#BE123C">Sai</text>
+          <polyline class="fe" points="255,62 295,62 295,112"/>
+          <text class="flab" x="260" y="54" fill="#047857">Đúng</text>
+          <rect x="12" y="114" width="106" height="38" fill="#FEF9C3" stroke="#A61C24" stroke-width="2"/>
+          <text x="65" y="138" text-anchor="middle" font-size="13" font-weight="700" fill="#991B1B">&lt;Lệnh 2&gt;</text>
+          <rect x="242" y="114" width="106" height="38" fill="#FEF9C3" stroke="#A61C24" stroke-width="2"/>
+          <text x="295" y="138" text-anchor="middle" font-size="13" font-weight="700" fill="#991B1B">&lt;Lệnh 1&gt;</text>
+          <polyline class="fe" points="65,152 65,180 180,180"/>
+          <polyline class="fe" points="295,152 295,180 180,180"/>
+          <line class="fe" x1="180" y1="180" x2="180" y2="204"/>
+        </svg>
+        <p class="sub">Đúng thì chạy <code>&lt;Lệnh 1&gt;</code>, sai thì chạy <code>&lt;Lệnh 2&gt;</code>. Không bao giờ chạy cả hai.</p>
+      </div>
+    </div>
+
+    <div class="box" style="margin-top:18px">
+      <h4>Khối lệnh <code>{ ... }</code> khi có nhiều câu lệnh <span class="slide-ref">Slide 5</span></h4>
+      <div class="grid g2" style="margin-top:10px">
+        <div class="code">
+<div class="ln"><span class="k">if</span> (a == <span class="nu">0</span>)</div>
+<div class="ln">    printf(<span class="s">"a bang 0"</span>);   <span class="c">// 1 lệnh: không cần { }</span></div>
+<div class="ln"><span class="k">else</span></div>
+<div class="ln">    printf(<span class="s">"a khac 0"</span>);</div>
+        </div>
+        <div class="code">
+<div class="ln"><span class="k">if</span> (a == <span class="nu">0</span>) {             <span class="c">// ≥ 2 lệnh: BẮT BUỘC dùng { }</span></div>
+<div class="ln">    printf(<span class="s">"a bang 0"</span>);</div>
+<div class="ln">    a = <span class="nu">2912</span>;</div>
+<div class="ln">} <span class="k">else</span></div>
+<div class="ln">    printf(<span class="s">"a khac 0"</span>);</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1.2 4 quy tắc & bẫy thường gặp -->
+  <div class="card">
+    <div class="card-head">
+      <div class="num red">1.2</div>
+      <div><h3>4 nguyên tắc &amp; bẫy thường gặp với if ... else <span class="slide-ref">Slides 6 – 9</span></h3>
+        <div class="sub">Bấm từng thẻ quy tắc để xem ví dụ đúng / sai và hậu quả khi viết nhầm</div></div>
+    </div>
+    <div class="subtabs" id="if-rules-tabs">
+      <button class="subtab on" onclick="showIfRule(0)">① if là một câu lệnh đơn</button>
+      <button class="subtab" onclick="showIfRule(1)">② else ghép với if gần nhất</button>
+      <button class="subtab" onclick="showIfRule(2)">③ Dùng else để loại trừ</button>
+      <button class="subtab" onclick="showIfRule(3)">④ Bẫy dấu ; sau if (...)</button>
+    </div>
+    <div id="if-rule-panel" class="fade"></div>
+  </div>
+
+  <!-- 1.3 Lab giải phương trình ax + b = 0 (Slide 10) -->
+  <div class="card lab">
+    <div class="card-head" style="margin-bottom:14px">
+      <div class="num gold">1.3</div>
+      <div><h3>Ví dụ &amp; Phòng thí nghiệm: Giải phương trình bậc nhất ax + b = 0 <span class="slide-ref">Slide 10</span></h3>
+        <div class="sub">Nhập hai số nguyên <code>a</code>, <code>b</code> hoặc chọn nhanh tình huống để theo dõi luồng chạy từng dòng code C</div></div>
+    </div>
+    <div class="lab-ctl">
+      <div class="grp">
+        <label class="inl mono">a = <input type="number" step="1" id="lin-a" value="2" oninput="linRebuild()"></label>
+        <label class="inl mono">b = <input type="number" step="1" id="lin-b" value="-6" oninput="linRebuild()"></label>
+      </div>
+      <div class="div"></div>
+      <div class="grp"><span class="sub">Tình huống:</span>
+        <button class="btn sm mono" onclick="linPreset(0,0)">a=0, b=0 (VSN)</button>
+        <button class="btn sm mono" onclick="linPreset(0,5)">a=0, b=5 (VN)</button>
+        <button class="btn sm mono" onclick="linPreset(2,-6)">a=2, b=−6 (x=3)</button>
+        <button class="btn sm mono" onclick="linPreset(3,2)">a=3, b=2 (ép kiểu float)</button>
+      </div>
+      <div class="div"></div>
+      <div class="grp">
+        <button class="btn" onclick="linP.prev()">◀ Lùi</button>
+        <button class="btn navy" onclick="linP.next()">Bước tiếp ▶</button>
+        <button class="btn primary" id="lin-play" onclick="linP.toggle()">▶ Chạy tự động</button>
+        <button class="btn" onclick="linP.reset()" title="Đặt lại">⟲</button>
+      </div>
+    </div>
+    <div class="status">
+      <div><span class="stp" id="lin-stp">0/0</span><span class="msg" id="lin-msg">Sẵn sàng. Bấm "Bước tiếp" để chạy từng lệnh.</span></div>
+      <div class="badge-out" id="lin-out">Output: chưa có</div>
+    </div>
+    <div class="grid g2">
+      <div class="panel">
+        <div class="panel-h"><span class="tt"><span class="pchip" style="background:var(--navy)">Code C</span>Giải phương trình ax + b = 0</span><span class="slide-ref">Slide 10</span></div>
+        <div class="code" style="flex-grow:1">
+<div class="ln" id="lc-1"><span class="pp">#include</span> <span class="s">&lt;stdio.h&gt;</span></div>
+<div class="ln" id="lc-2"><span class="ty">int</span> main() {</div>
+<div class="ln" id="lc-3">    <span class="ty">int</span> a, b;</div>
+<div class="ln" id="lc-4">    printf(<span class="s">"Nhap a, b: "</span>); scanf(<span class="s">"%d%d"</span>, &amp;a, &amp;b);</div>
+<div class="ln" id="lc-5">    <span class="k">if</span> (a == <span class="nu">0</span>)</div>
+<div class="ln" id="lc-6">        <span class="k">if</span> (b == <span class="nu">0</span>) printf(<span class="s">"PT vo so nghiem"</span>);</div>
+<div class="ln" id="lc-7">        <span class="k">else</span> printf(<span class="s">"PT vo nghiem"</span>);</div>
+<div class="ln" id="lc-8">    <span class="k">else</span></div>
+<div class="ln" id="lc-9">        printf(<span class="s">"PT co nghiem x = %f"</span>, -(<span class="ty">float</span>)b / a);</div>
+<div class="ln" id="lc-10">    <span class="k">return</span> <span class="nu">0</span>;</div>
+<div class="ln">}</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-h"><span class="tt">Giải thích kỹ thuật quan trọng</span></div>
+        <div class="ok" style="margin-bottom:12px">
+          <h4>Vì sao viết <code>-(float)b / a</code> thay vì <code>-b / a</code>?</h4>
+          <p style="margin:0">Vì <code>a</code> và <code>b</code> là số nguyên (<code>int</code>). Nếu viết <code>-b / a</code> với <code>a = 3, b = 2</code>, phép chia nguyên sẽ cho <code>0</code> thay vì <code>-0.666667</code>! Ép kiểu <code>(float)b</code> buộc phép chia thực hiện trên số thực.</p>
+        </div>
+        <div class="box white">
+          <h4>Quan hệ <code>if</code> lồng nhau ở dòng 5–8</h4>
+          <p style="margin:0"><code>else</code> ở dòng 7 thuộc về <code>if (b == 0)</code> ở dòng 6 (gần nhất). Còn <code>else</code> ở dòng 8 thuộc về <code>if (a == 0)</code> ở dòng 5.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="remember">
+    <h4>★ Ghi nhớ Phần 1</h4>
+    <ul>
+      <li><code>if</code> và <code>if ... else</code> được xem là <b>một câu lệnh đơn</b>; khối lệnh ≥ 2 câu lệnh phải đặt trong cặp ngoặc <code>{ }</code>.</li>
+      <li>Khi lồng nhau, <code>else</code> luôn ghép với <code>if</code> <b>gần nó nhất</b> chưa có <code>else</code>.</li>
+      <li>Nên dùng <code>else if</code> để loại trừ các trường hợp rời nhau, tránh kiểm tra thừa.</li>
+      <li><b>Tuyệt đối không đặt dấu <code>;</code></b> ngay sau <code>if (&lt;BT Logic&gt;)</code>.</li>
+    </ul>
+  </div>
+  <div class="mini" style="margin-top:22px"><h4>Kiểm tra nhanh Phần 1 <button class="btn sm" onclick="resetMCQ('mc0')">Làm lại</button></h4><div id="mc0"></div></div>
+</section>
+
+<!-- ================================================================
+     PHẦN 2: SWITCH & TOÁN TỬ GOTO (Slides 11–19)
+     ================================================================ -->
+<section class="sec hidden" id="sec-1">
+  <div class="card hero">
+    <div class="eyebrow"><span class="tag">Phần 2 / 4 · Slides 11 – 19</span><span class="tag2">Rẽ nhánh nhiều trường hợp &amp; Nhảy vô điều kiện</span></div>
+    <h2>2. Câu lệnh switch và toán tử goto</h2>
+    <p class="lead">Khi cần rẽ nhánh theo <b>nhiều giá trị rời rạc</b> của cùng một biểu thức nguyên/ký tự, <code>switch</code> giúp mã nguồn gọn và rõ ràng hơn nhiều tầng <code>if ... else</code>.</p>
+  </div>
+
+  <!-- 2.1 Cú pháp & lưu đồ switch -->
+  <div class="card">
+    <div class="card-head">
+      <div class="num">2.1</div>
+      <div><h3>Cấu trúc rẽ nhánh switch <span class="slide-ref">Slides 11 – 13</span></h3>
+        <div class="sub">So khớp giá trị biểu thức nguyên/ký tự với các hằng số sau <code>case</code></div></div>
+    </div>
+    <div class="grid g2" style="align-items:center">
+      <div class="code">
+<div class="ln"><span class="k">switch</span> (&lt;Biến / Biểu thức nguyên&gt;)</div>
+<div class="ln">{</div>
+<div class="ln">    <span class="k">case</span> &lt;GT1&gt;: &lt;Lệnh 1&gt;; <span class="k">break</span>;</div>
+<div class="ln">    <span class="k">case</span> &lt;GT2&gt;: &lt;Lệnh 2&gt;; <span class="k">break</span>;</div>
+<div class="ln">    ...</div>
+<div class="ln">    <span class="k">case</span> &lt;GTn&gt;: &lt;Lệnh n&gt;; <span class="k">break</span>;</div>
+<div class="ln">    <span class="k">default</span> : &lt;Lệnh mặc định&gt;;</div>
+<div class="ln">}</div>
+      </div>
+      <div>
+        <div class="box white" style="margin-bottom:12px">
+          <h4>Nguyên tắc hoạt động (Slides 12 – 13)</h4>
+          <ul style="margin:6px 0 0;padding-left:20px">
+            <li>Tính giá trị <code>&lt;Biến / BT&gt;</code> (kiểu <code>int</code>, <code>char</code>, <code>enum</code> — <b>không dùng số thực</b> <code>float/double</code>).</li>
+            <li>Nhảy thẳng tới <code>case</code> có hằng số bằng giá trị đó và thực hiện các lệnh từ đó trở xuống cho tới khi gặp <code>break;</code> hoặc dấu <code>}</code> kết thúc <code>switch</code>.</li>
+            <li>Nếu không khớp <code>case</code> nào: chạy nhánh <code>default:</code> (nếu có), hoặc thoát khỏi <code>switch</code> (nếu không có <code>default</code>).</li>
+          </ul>
+        </div>
+        <div class="def navy">
+          <div class="lbl">Lưu ý về câu lệnh đơn &amp; lồng nhau (Slide 14)</div>
+          <p class="big" style="font-size:1rem">Toàn bộ cấu trúc <code>switch</code> là <b>một câu lệnh đơn</b> và có thể lồng <code>switch</code> bên trong một <code>case</code> khác.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2.2 Simulator switch & hiệu ứng rơi xuyên (fall-through) -->
+  <div class="card lab">
+    <div class="card-head" style="margin-bottom:14px">
+      <div class="num red">2.2</div>
+      <div><h3>Phòng thí nghiệm: Vai trò của <code>break;</code> trong <code>switch</code> <span class="slide-ref">Slides 16 – 18</span></h3>
+        <div class="sub">Thử nhập số <code>a</code> và bật/tắt <code>break;</code> để quan sát hiện tượng "rơi xuyên" (fall-through)</div></div>
+    </div>
+    <div class="lab-ctl">
+      <div class="grp">
+        <label class="inl mono">Nhập a = <input type="number" step="1" id="sw-a" value="2" oninput="runSwitchSim()"></label>
+        <button class="btn sm" onclick="setSwA(1)">a = 1</button>
+        <button class="btn sm" onclick="setSwA(2)">a = 2</button>
+        <button class="btn sm" onclick="setSwA(3)">a = 3</button>
+        <button class="btn sm" onclick="setSwA(5)">a = 5 (khác 1..3)</button>
+      </div>
+      <div class="div"></div>
+      <div class="grp">
+        <button class="btn sm active" id="sw-m0" onclick="setSwMode(0)">Chế độ 1: Có đủ break;</button>
+        <button class="btn sm" id="sw-m1" onclick="setSwMode(1)">Chế độ 2: Quên break; (Slide 16)</button>
+        <button class="btn sm" id="sw-m2" onclick="setSwMode(2)">Chế độ 3: Gộp case chẵn/lẻ (Slide 18)</button>
+      </div>
+    </div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="panel">
+        <div class="panel-h"><span class="tt">Mã nguồn C đang mô phỏng</span><span class="slide-ref" id="sw-ref">Slide 13</span></div>
+        <div class="code" id="sw-code" style="flex-grow:1"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-h"><span class="tt">Kết quả chạy &amp; Giải thích luồng đi</span></div>
+        <div class="sub" style="margin-bottom:6px">Màn hình Console xuất ra:</div>
+        <div class="term" id="sw-out" style="margin-bottom:12px"></div>
+        <div class="box white" id="sw-exp" style="flex-grow:1"></div>
+      </div>
+    </div>
+
+    <div class="warn" style="margin-top:16px">
+      <h4>Quy tắc giá trị hằng sau <code>case</code> (Slide 15)</h4>
+      <p style="margin:0">Các giá trị hằng trong mỗi <code>case</code> của cùng một <code>switch</code> <b>phải đôi một khác nhau</b>. Nếu viết trùng hai nhánh <code>case 1:</code>, trình biên dịch sẽ báo lỗi ngay lập tức (<code>duplicate case value</code>).</p>
+    </div>
+  </div>
+
+  <!-- 2.3 Toán tử goto -->
+  <div class="card">
+    <div class="card-head">
+      <div class="num gold">2.3</div>
+      <div><h3>Toán tử nhảy vô điều kiện <code>goto</code> <span class="slide-ref">Slide 19</span></h3>
+        <div class="sub">Chuyển quyền điều khiển trực tiếp tới một nhãn (label) trong cùng hàm</div></div>
+    </div>
+    <div class="grid g2" style="align-items:start">
+      <div>
+        <div class="def red">
+          <div class="lbl">Cú pháp</div>
+          <p class="big" style="font-size:1.05rem"><code>goto nhan;</code> &nbsp;⋯&nbsp; <code>nhan: &lt;Câu lệnh&gt;;</code></p>
+        </div>
+        <ul style="margin-top:14px;padding-left:20px">
+          <li><b>Nhãn (<code>nhan:</code>)</b> đặt tên theo quy tắc tên biến và theo sau bởi dấu hai chấm <code>:</code>.</li>
+          <li>Khi gặp <code>goto nhan;</code>, chương trình nhảy ngay tới câu lệnh gắn nhãn <code>nhan:</code>.</li>
+          <li><b>Khuyến nghị:</b> Hạn chế tối đa dùng <code>goto</code> vì làm chương trình rối (spaghetti code), khó đọc và khó gỡ lỗi; hãy ưu tiên dùng <code>while</code>, <code>do ... while</code> hoặc <code>for</code>.</li>
+        </ul>
+      </div>
+      <div class="box white">
+        <h4>Ví dụ Slide 19 &amp; Lưu ý lỗi nhỏ trong slide gốc</h4>
+        <div class="code" style="margin:8px 0">
+<div class="ln"><span class="ty">int</span> main() {</div>
+<div class="ln">    <span class="ty">int</span> i;</div>
+<div class="ln">    vaosl: printf(<span class="s">"Nhap i: "</span>);</div>
+<div class="ln">           scanf(<span class="s">"%d"</span>, &amp;i);</div>
+<div class="ln">    <span class="k">if</span> (i &lt; <span class="nu">10</span>) <span class="k">goto</span> vaosl; <span class="c">// nhập lại nếu i &lt; 10</span></div>
+<div class="ln">    <span class="k">return</span> <span class="nu">0</span>;</div>
+<div class="ln">}</div>
+        </div>
+        <p class="sub" style="margin:0">Lưu ý: trên Slide 19 gốc gõ nhầm điều kiện <code>if (n&lt;10)</code> trong khi biến khai báo là <code>i</code>; khi viết code thật phải thống nhất tên biến <code>i &lt; 10</code>.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="remember">
+    <h4>★ Ghi nhớ Phần 2</h4>
+    <ul>
+      <li><code>switch</code> chỉ so sánh biểu thức kiểu <b>nguyên / ký tự</b> với các hằng số <b>khác nhau</b> sau mỗi <code>case</code>.</li>
+      <li>Nếu thiếu <code>break;</code>, chương trình sẽ thực hiện luôn các <code>case</code> kế tiếp cho tới khi gặp <code>break;</code> hoặc hết <code>switch</code>.</li>
+      <li>Có thể tận dụng tính chất không có <code>break;</code> để <b>gộp nhiều <code>case</code></b> dùng chung một khối lệnh.</li>
+      <li><code>goto nhan;</code> nhảy vô điều kiện tới nhãn <code>nhan:</code>, nên hạn chế dùng trong lập trình hướng cấu trúc.</li>
+    </ul>
+  </div>
+  <div class="mini" style="margin-top:22px"><h4>Kiểm tra nhanh Phần 2 <button class="btn sm" onclick="resetMCQ('mc1')">Làm lại</button></h4><div id="mc1"></div></div>
+</section>
+
+<!-- ================================================================
+     PHẦN 3: CẤU TRÚC LẶP – FOR, WHILE, DO...WHILE (Slides 23–34)
+     ================================================================ -->
+<section class="sec hidden" id="sec-2">
+  <div class="card hero">
+    <div class="eyebrow"><span class="tag">Phần 3 / 4 · Slides 23 – 34</span><span class="tag2">Cấu trúc lặp</span></div>
+    <h2>3. Vòng lặp for, while và do ... while</h2>
+    <p class="lead">Cấu trúc lặp cho phép thực hiện lặp đi lặp lại một khối lệnh cho đến khi điều kiện dừng thỏa mãn. C cung cấp <b>3 câu lệnh lặp</b> phù hợp từng tình huống.</p>
+  </div>
+
+  <!-- 3.1 So sánh 3 vòng lặp -->
+  <div class="card">
+    <div class="card-head">
+      <div class="num">3.1</div>
+      <div><h3>So sánh cú pháp và cơ chế của 3 vòng lặp <span class="slide-ref">Slides 23, 28, 32</span></h3>
+        <div class="sub">Phân biệt vòng lặp xác định (<code>for</code>) và vòng lặp không xác định (<code>while</code>, <code>do ... while</code>)</div></div>
+    </div>
+    <div class="grid g3">
+      <div class="box white" style="border-top:5px solid var(--navy)">
+        <h4>① Vòng lặp <code>for</code> (xác định)</h4>
+        <div class="code" style="margin:8px 0">
+<div class="ln"><span class="k">for</span> ([Khởi tạo]; [ĐK]; [Bước nhảy])</div>
+<div class="ln">    &lt;Lệnh&gt;;</div>
+        </div>
+        <ul style="padding-left:18px;font-size:.9rem;margin:0">
+          <li>Thường dùng khi <b>biết trước số lần lặp</b>.</li>
+          <li>Kiểm tra điều kiện <b>trước</b> mỗi lần lặp.</li>
+          <li>Có thể khuyết phần khởi tạo hoặc điều kiện (khuyết ĐK thì ĐK luôn đúng → cần <code>break</code>).</li>
+        </ul>
+      </div>
+
+      <div class="box white" style="border-top:5px solid var(--red)">
+        <h4>② Vòng lặp <code>while</code> (kiểm tra trước)</h4>
+        <div class="code" style="margin:8px 0">
+<div class="ln"><span class="k">while</span> (&lt;Điều kiện&gt;)</div>
+<div class="ln">    &lt;Lệnh&gt;;</div>
+        </div>
+        <ul style="padding-left:18px;font-size:.9rem;margin:0">
+          <li>Dùng khi <b>chưa biết trước số lần lặp</b>.</li>
+          <li>Kiểm tra điều kiện <b>trước</b>: nếu sai ngay từ đầu, thân vòng lặp chạy <b>0 lần</b>.</li>
+          <li>Thân lặp phải có lệnh làm thay đổi biến điều kiện để tránh lặp vô tận.</li>
+        </ul>
+      </div>
+
+      <div class="box white" style="border-top:5px solid var(--gold)">
+        <h4>③ Vòng lặp <code>do ... while</code> (kiểm tra sau)</h4>
+        <div class="code" style="margin:8px 0">
+<div class="ln"><span class="k">do</span></div>
+<div class="ln">    &lt;Lệnh&gt;;</div>
+<div class="ln"><span class="k">while</span> (&lt;Điều kiện&gt;);</div>
+        </div>
+        <ul style="padding-left:18px;font-size:.9rem;margin:0">
+          <li>Thực hiện thân lặp <b>trước</b>, kiểm tra điều kiện <b>sau</b>.</li>
+          <li>Thân vòng lặp luôn chạy <b>ít nhất 1 lần</b> (rất hợp bài toán nhập dữ liệu kiểm tra hợp lệ).</li>
+          <li>Nhớ có dấu chấm phẩy <code>;</code> sau <code>while (...)</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3.2 Lab for: Tính tổng S = 1 + 2 + ... + n (Slides 24–27) -->
+  <div class="card lab">
+    <div class="card-head" style="margin-bottom:14px">
+      <div class="num red">3.2</div>
+      <div><h3>Phòng thí nghiệm <code>for</code>: Tính tổng S = 1 + 2 + ... + n <span class="slide-ref">Slides 24 – 27</span></h3>
+        <div class="sub">Chạy tay từng bước vòng lặp <code>for</code> và theo dõi bảng giá trị biến <code>dem</code>, <code>tong</code></div></div>
+    </div>
+    <div class="lab-ctl">
+      <div class="grp">
+        <label class="inl mono">n = <input type="number" min="0" max="15" step="1" id="for-n" value="4" oninput="forRebuild()"></label>
+        <button class="btn sm mono" onclick="setForN(0)">n = 0</button>
+        <button class="btn sm mono" onclick="setForN(4)">n = 4</button>
+        <button class="btn sm mono" onclick="setForN(6)">n = 6</button>
+      </div>
+      <div class="div"></div>
+      <div class="grp">
+        <button class="btn" onclick="forP.prev()">◀ Lùi</button>
+        <button class="btn navy" onclick="forP.next()">Bước tiếp ▶</button>
+        <button class="btn primary" id="for-play" onclick="forP.toggle()">▶ Chạy tự động</button>
+        <button class="btn" onclick="forP.reset()" title="Đặt lại">⟲</button>
+      </div>
+    </div>
+    <div class="status">
+      <div><span class="stp" id="for-stp">0/0</span><span class="msg" id="for-msg">Sẵn sàng. Bấm "Bước tiếp" để bắt đầu.</span></div>
+      <div class="badge-out" id="for-out">Output: chưa có</div>
+    </div>
+    <div class="grid g2">
+      <div class="panel">
+        <div class="panel-h"><span class="tt"><span class="pchip" style="background:var(--navy)">Code C</span>Tính tổng n số tự nhiên đầu tiên</span><span class="slide-ref">Slide 25</span></div>
+        <div class="code" style="flex-grow:1">
+<div class="ln" id="fc-1"><span class="ty">int</span> n, tong, dem;</div>
+<div class="ln" id="fc-2">printf(<span class="s">"Nhap n = "</span>); scanf(<span class="s">"%d"</span>, &amp;n);</div>
+<div class="ln" id="fc-3">tong = <span class="nu">0</span>;</div>
+<div class="ln" id="fc-4"><span class="k">for</span> (dem = <span class="nu">1</span>; dem &lt;= n; dem++)</div>
+<div class="ln">{</div>
+<div class="ln" id="fc-5">    tong = tong + dem;</div>
+<div class="ln">}</div>
+<div class="ln" id="fc-6">printf(<span class="s">"Tong %d so dau tien la: %d"</span>, n, tong);</div>
+        </div>
+        <div class="ext" style="margin-top:10px"><span class="lbl">Các biến thể của for (Slides 26 – 27)</span><br>
+          • <b>Khuyết khởi tạo:</b> <code>int i = 1; for (; i &lt;= 10; i++)</code><br>
+          • <b>Khuyết điều kiện:</b> <code>for (int i = 1; ; i++) { if (i &gt; 10) break; ... }</code></div>
+      </div>
+      <div class="panel">
+        <div class="panel-h"><span class="tt">Bảng theo dõi biến (Trace Table)</span></div>
+        <div style="overflow:auto;max-height:310px"><table class="trace"><thead><tr><th>Bước lặp</th><th>dem</th><th>dem &lt;= n</th><th>tong</th><th>Thao tác</th></tr></thead><tbody id="for-trace"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3.3 So sánh trực tiếp while vs do...while (Slides 29–34) -->
+  <div class="card lab">
+    <div class="card-head" style="margin-bottom:14px">
+      <div class="num gold">3.3</div>
+      <div><h3>So sánh <code>while</code> và <code>do ... while</code> trên cùng bài toán <span class="slide-ref">Slides 29 – 34</span></h3>
+        <div class="sub">Bài toán: Nhập dãy số nguyên cho đến khi gặp số <code>0</code> và đếm số lượng số vừa nhập (không tính số 0)</div></div>
+    </div>
+    <div class="lab-ctl">
+      <div class="grp">
+        <span style="font-weight:700">Dãy số mô phỏng nhập từ bàn phím:</span>
+        <button class="btn sm mono" onclick="runWhileDemo([5, 8, -2, 0])">5, 8, -2, 0</button>
+        <button class="btn sm mono" onclick="runWhileDemo([0])">0 (nhập 0 ngay đầu)</button>
+        <button class="btn sm mono" onclick="runWhileDemo([10, 20, 30, 40, 0])">10, 20, 30, 40, 0</button>
+      </div>
+    </div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="panel">
+        <div class="panel-h"><span class="tt"><span class="pchip" style="background:var(--red)">while</span>Kiểm tra trước</span><span class="slide-ref">Slide 30</span></div>
+        <div class="code" style="margin-bottom:10px">
+<div class="ln"><span class="ty">int</span> k, dem = <span class="nu">0</span>;</div>
+<div class="ln">scanf(<span class="s">"%d"</span>, &amp;k);      <span class="c">// phải nhập trước 1 lần</span></div>
+<div class="ln"><span class="k">while</span> (k != <span class="nu">0</span>) {</div>
+<div class="ln">    dem++;</div>
+<div class="ln">    scanf(<span class="s">"%d"</span>, &amp;k);  <span class="c">// nhập số tiếp theo</span></div>
+<div class="ln">}</div>
+<div class="ln">printf(<span class="s">"So luong: %d"</span>, dem);</div>
+        </div>
+        <div class="box white" id="w-sim-out"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><span class="tt"><span class="pchip" style="background:var(--gold)">do ... while</span>Kiểm tra sau</span><span class="slide-ref">Slide 33</span></div>
+        <div class="code" style="margin-bottom:10px">
+<div class="ln"><span class="ty">int</span> k, dem = <span class="nu">0</span>;</div>
+<div class="ln"><span class="k">do</span> {</div>
+<div class="ln">    scanf(<span class="s">"%d"</span>, &amp;k);</div>
+<div class="ln">    dem++;            <span class="c">// đếm cả số 0 kết thúc!</span></div>
+<div class="ln">} <span class="k">while</span> (k != <span class="nu">0</span>);</div>
+<div class="ln">printf(<span class="s">"So luong: %d"</span>, dem - <span class="nu">1</span>); <span class="c">// trừ 1</span></div>
+        </div>
+        <div class="box white" id="dw-sim-out"></div>
+      </div>
+    </div>
+    <div class="warn" style="margin-top:14px">
+      <h4>Cảnh báo vòng lặp vô tận (Slides 31 &amp; 34)</h4>
+      <p style="margin:0">Nếu viết <code>int n = 1; while (n &lt; 10) printf("%d", n);</code> mà quên tăng <code>n++</code> trong thân vòng lặp, hoặc viết <code>while (1)</code> không có <code>break;</code>, chương trình sẽ <b>lặp vô tận</b> (vi phạm tính hữu hạn của thuật toán).</p>
+    </div>
+  </div>
+
+  <div class="remember">
+    <h4>★ Ghi nhớ Phần 3</h4>
+    <ul>
+      <li><code>for</code>: dùng khi biết trước số lần lặp; gồm 3 biểu thức <code>[Khởi tạo]; [Điều kiện]; [Thay đổi]</code>.</li>
+      <li><code>while</code>: kiểm tra điều kiện <b>trước</b> → thân lặp chạy <b>0 hoặc nhiều lần</b>.</li>
+      <li><code>do ... while</code>: kiểm tra điều kiện <b>sau</b> → thân lặp chạy <b>ít nhất 1 lần</b>; cuối lệnh có dấu <code>;</code>.</li>
+      <li>Luôn bảo đảm thân vòng lặp có cơ chế làm điều kiện trở thành sai để tránh lặp vô tận.</li>
+    </ul>
+  </div>
+  <div class="mini" style="margin-top:22px"><h4>Kiểm tra nhanh Phần 3 <button class="btn sm" onclick="resetMCQ('mc2')">Làm lại</button></h4><div id="mc2"></div></div>
+</section>
+
+<!-- ================================================================
+     PHẦN 4: BREAK, CONTINUE & BÀI TẬP THỰC HÀNH (Slides 20–22, 35–39)
+     ================================================================ -->
+<section class="sec hidden" id="sec-3">
+  <div class="card hero">
+    <div class="eyebrow"><span class="tag">Phần 4 / 4 · Slides 20–22 &amp; 35–39</span><span class="tag2">Điều khiển luồng lặp &amp; Luyện code</span></div>
+    <h2>4. Lệnh break, continue và Bài tập thực hành</h2>
+    <p class="lead">Hai từ khóa <code>break</code> và <code>continue</code> giúp thay đổi luồng thực thi tự nhiên bên trong vòng lặp; kèm toàn bộ <b>13 bài tập thực hành</b> của Chương III có lời giải mẫu.</p>
+  </div>
+
+  <!-- 4.1 break vs continue -->
+  <div class="card">
+    <div class="card-head">
+      <div class="num">4.1</div>
+      <div><h3>Phân biệt <code>break</code> và <code>continue</code> <span class="slide-ref">Slides 35 – 37</span></h3>
+        <div class="sub">Khi có nhiều vòng lặp lồng nhau, cả hai đều chỉ tác động lên <b>vòng lặp trong cùng nhất</b> chứa nó</div></div>
+    </div>
+    <div class="grid g2">
+      <div class="warn">
+        <h4><code>break;</code> — Thoát hẳn khỏi vòng lặp / switch</h4>
+        <ul style="padding-left:20px;margin:6px 0">
+          <li>Dùng được trong: <code>for</code>, <code>while</code>, <code>do ... while</code>, và <code>switch</code>.</li>
+          <li>Khi gặp <code>break;</code>, vòng lặp kết thúc ngay lập tức, chuyển sang câu lệnh ngay sau vòng lặp.</li>
+        </ul>
+        <div class="code" style="margin-top:8px">
+<div class="ln"><span class="c">// Kiểm tra tính nguyên tố của n (Slide 35)</span></div>
+<div class="ln"><span class="ty">int</span> i, n, ng_to = <span class="nu">1</span>;</div>
+<div class="ln"><span class="k">for</span> (i = <span class="nu">2</span>; i &lt;= sqrt(n); i++)</div>
+<div class="ln">    <span class="k">if</span> (n % i == <span class="nu">0</span>) {</div>
+<div class="ln">        ng_to = <span class="nu">0</span>;</div>
+<div class="ln">        <span class="k">break</span>; <span class="c">// đã tìm thấy ước, dừng tìm!</span></div>
+<div class="ln">    }</div>
+        </div>
+      </div>
+
+      <div class="ok">
+        <h4><code>continue;</code> — Bỏ qua phần còn lại, sang vòng mới</h4>
+        <ul style="padding-left:20px;margin:6px 0">
+          <li>Chỉ dùng trong: <code>for</code>, <code>while</code>, <code>do ... while</code> (<b>không áp dụng cho <code>switch</code></b>).</li>
+          <li>Trong <code>for</code>: nhảy tới bước thay đổi điều kiện (<code>i++</code>) rồi kiểm tra điều kiện. Trong <code>while / do...while</code>: nhảy thẳng tới kiểm tra điều kiện.</li>
+        </ul>
+        <div class="code" style="margin-top:8px">
+<div class="ln"><span class="c">// Ví dụ Slide 37</span></div>
+<div class="ln"><span class="k">for</span> (i = <span class="nu">1</span>; i &lt;= <span class="nu">5</span>; i++) {</div>
+<div class="ln">    printf(<span class="s">"\nBat dau %d"</span>, i);</div>
+<div class="ln">    <span class="k">if</span> (i &lt; <span class="nu">4</span>) <span class="k">continue</span>; <span class="c">// bỏ qua lệnh dưới</span></div>
+<div class="ln">    printf(<span class="s">"\nChao ban"</span>);</div>
+<div class="ln">}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="box white" style="margin-top:18px">
+      <h4>Tương tác: So sánh kết quả chạy của Slide 37 khi thay <code>continue;</code> bằng <code>break;</code></h4>
+      <div class="btnrow" style="margin:10px 0">
+        <button class="btn sm active" id="bc-0" onclick="showBC(0)">Dùng continue; (Slide 37)</button>
+        <button class="btn sm" id="bc-1" onclick="showBC(1)">Đổi thành break;</button>
+        <button class="btn sm" id="bc-2" onclick="showBC(2)">Bỏ hẳn dòng if</button>
+      </div>
+      <div class="grid g2">
+        <div class="term" id="bc-term"></div>
+        <div class="box" id="bc-desc"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4.2 Kho bài tập thực hành (Slides 20–22 & 38–39) -->
+  <div class="card">
+    <div class="card-head">
+      <div class="num red">4.2</div>
+      <div><h3>Bài tập thực hành Chương III (kèm hướng dẫn &amp; code mẫu C) <span class="slide-ref">Slides 20–22 &amp; 38–39</span></h3>
+        <div class="sub">Tự suy nghĩ thuật toán trước khi bấm <b>Xem lời giải mẫu</b></div></div>
+    </div>
+    <div class="subtabs">
+      <button class="subtab on" id="ex-t0" onclick="showExGroup(0)">Nhóm A: Cấu trúc rẽ nhánh (9 bài · Slides 20–22)</button>
+      <button class="subtab" id="ex-t1" onclick="showExGroup(1)">Nhóm B: Cấu trúc lặp (4 bài · Slides 38–39)</button>
+    </div>
+    <div id="ex-list"></div>
+  </div>
+
+  <div class="remember">
+    <h4>★ Ghi nhớ Phần 4</h4>
+    <ul>
+      <li><code>break</code> thoát hẳn vòng lặp (hoặc <code>switch</code>); <code>continue</code> chỉ bỏ qua lượt lặp hiện tại để sang lượt kế tiếp.</li>
+      <li><code>continue</code> <b>không dùng</b> cho <code>switch</code>.</li>
+      <li>Trong các vòng lặp lồng nhau, <code>break</code> và <code>continue</code> chỉ ảnh hưởng đến vòng lặp <b>trong cùng nhất</b> chứa nó.</li>
+    </ul>
+  </div>
+  <div class="mini" style="margin-top:22px"><h4>Kiểm tra nhanh Phần 4 <button class="btn sm" onclick="resetMCQ('mc3')">Làm lại</button></h4><div id="mc3"></div></div>
+</section>
+
+<!-- ================================================================
+     PHẦN 5: ÔN TẬP & TỔNG KẾT
+     ================================================================ -->
+<section class="sec hidden" id="sec-4">
+  <div class="card hero">
+    <div class="eyebrow"><span class="tag" style="background:#FEF3C7;color:#92400E;border-color:#FCD34D">Tổng kết Chương III</span></div>
+    <h2>Ôn tập &amp; Tổng kết</h2>
+    <p class="lead">Sơ đồ tư duy toàn chương, bảng thuật ngữ, 2 bài luyện tập nhanh và bài trắc nghiệm 16 câu (thứ tự đáp án được xáo trộn mỗi lần làm).</p>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-bottom:16px">Sơ đồ tư duy Chương III</h3>
+    <div class="mm-center"><span>Chương III: Cấu trúc điều khiển</span></div>
+    <div class="grid g4">
+      <div class="mm-branch box" style="border-top-color:var(--navy)"><h4>1. if &amp; if ... else</h4><ul><li>if (điều kiện) lệnh;</li><li>if ... else ...</li><li>Khối lệnh dùng <code>{ }</code></li><li>else ghép if gần nhất</li><li>Không đặt <code>;</code> sau if(...)</li></ul></div>
+      <div class="mm-branch box" style="border-top-color:var(--red)"><h4>2. switch &amp; goto</h4><ul><li>Biểu thức nguyên / char</li><li>Các hằng case khác nhau</li><li>break ngăn rơi xuyên</li><li>Gộp case khi bỏ break</li><li>goto nhan; (hạn chế dùng)</li></ul></div>
+      <div class="mm-branch box" style="border-top-color:var(--gold)"><h4>3. Cấu trúc lặp</h4><ul><li>for: biết trước số lần lặp</li><li>while: kiểm tra trước (≥ 0 lần)</li><li>do...while: kiểm tra sau (≥ 1 lần)</li><li>Tránh lặp vô tận</li></ul></div>
+      <div class="mm-branch box" style="border-top-color:var(--green)"><h4>4. break &amp; continue</h4><ul><li>break: thoát hẳn vòng / switch</li><li>continue: sang lượt lặp mới</li><li>continue không dùng cho switch</li><li>Tác động vòng trong cùng nhất</li></ul></div>
+    </div>
+  </div>
+
+  <div class="grid g2" style="align-items:start">
+    <div class="card">
+      <h3 style="margin-bottom:6px">Luyện tập 1: Chọn cấu trúc điều khiển phù hợp nhất</h3>
+      <p class="sub" style="margin-top:0">Nối từng tình huống lập trình với cấu trúc tối ưu.</p>
+      <div id="match"></div>
+      <div class="btnrow" style="margin-top:8px"><button class="btn navy" onclick="checkMatch()">Kiểm tra</button><button class="btn" onclick="renderMatch()">Làm lại</button></div>
+      <div id="match-res"></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:6px">Luyện tập 2: Dự đoán số lần lặp &amp; kết quả đoạn code</h3>
+      <p class="sub" style="margin-top:0">Đọc kỹ điều kiện dừng và dấu chấm phẩy.</p>
+      <div id="predict"></div>
+      <div class="btnrow" style="margin-top:8px"><button class="btn navy" onclick="checkPredict()">Kiểm tra</button><button class="btn" onclick="renderPredict()">Làm lại</button></div>
+      <div id="predict-res"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:18px">
+      <div><h3>Trắc nghiệm tổng hợp Chương III</h3><div class="sub">16 câu, 3 mức độ: <span class="lvl Nhớ" style="padding:1px 7px;border-radius:5px">Nhớ</span> <span class="lvl Hiểu" style="padding:1px 7px;border-radius:5px">Hiểu</span> <span class="lvl Vận" style="padding:1px 7px;border-radius:5px">Vận dụng</span></div></div>
+      <div class="scorebox"><div><div class="sl">Điểm của bạn</div><div class="sc"><span id="quiz-score">0</span> / 16</div><div class="sl" id="quiz-answered">Đã làm 0/16 câu</div></div>
+        <button class="btn" onclick="resetMCQ('quiz')">⟲ Làm lại (xáo đáp án)</button></div>
+    </div>
+    <div id="quiz"></div>
+    <div id="quiz-sum" class="hidden" style="background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:16px;padding:24px;text-align:center">
+      <div style="font-size:2.2rem">🏆</div><h3 style="color:#fff" id="quiz-sum-t"></h3><p id="quiz-sum-m" style="color:#CBD5E1;margin:6px 0 0"></p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-bottom:12px">Bảng thuật ngữ Việt – Anh Chương III</h3>
+    <div class="grid g2">
+      <table class="gloss" id="gloss1"></table>
+      <table class="gloss" id="gloss2"></table>
+    </div>
+  </div>
+</section>
+
+<div class="footnav">
+  <button class="btn" id="btn-prev" onclick="goTo(cur-1)">← Phần trước</button>
+  <div class="mid" id="foot-mid"></div>
+  <button class="btn navy" id="btn-next" onclick="goTo(cur+1)">Phần tiếp →</button>
+</div>
+</main>
+
+<footer><div class="wrap"><span><b style="color:var(--navy)">HUB · Trường Đại học Ngân hàng TP.HCM</b> · Học phần Cơ sở lập trình</span><span>Tài liệu tương tác Chương III · chạy offline</span></div></footer>
+
+<script>
+/* ======================= TIỆN ÍCH ======================= */
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('hubch3_'+k); return v===null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('hubch3_'+k, JSON.stringify(v)); }catch(e){} }
+};
+function shuffle(arr){ const a = arr.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+const fmt = (n, d=4) => Number(n).toLocaleString('vi-VN', {maximumFractionDigits:d});
+
+/* ======================= CỠ CHỮ ======================= */
+let fsLevel = store.get('fs', 0);
+function applyFont(){ document.documentElement.setAttribute('data-fs', String(fsLevel)); }
+function changeFont(d){ fsLevel = Math.max(-1, Math.min(2, fsLevel + d)); applyFont(); store.set('fs', fsLevel); }
+applyFont();
+
+/* ======================= ĐIỀU HƯỚNG & TIẾN ĐỘ ======================= */
+const secNames = ['Phần 1: Rẽ nhánh if & if...else','Phần 2: Rẽ nhánh switch & goto','Phần 3: Vòng lặp for, while, do...while','Phần 4: break, continue & Thực hành','Ôn tập & Tổng kết'];
+let cur = 0;
+let seen = new Set(store.get('seen', [0]));
+function goTo(i){
+  if(i < 0 || i >= secNames.length) return;
+  cur = i; seen.add(i); store.set('seen', [...seen]);
+  document.querySelectorAll('.sec').forEach((s, k) => s.classList.toggle('hidden', k !== i));
+  document.querySelectorAll('.tab').forEach(t => {
+    const k = +t.dataset.i;
+    t.classList.toggle('on', k === i);
+    t.classList.toggle('seen', seen.has(k));
+  });
+  $('btn-prev').disabled = (i === 0);
+  $('btn-next').classList.toggle('hidden', i === secNames.length - 1);
+  if(i < secNames.length - 1) $('btn-next').textContent = 'Tiếp: ' + secNames[i+1] + ' →';
+  $('foot-mid').textContent = 'Đang xem: ' + secNames[i];
+  const s = $('sec-'+i); s.classList.remove('fade'); void s.offsetWidth; s.classList.add('fade');
+  window.scrollTo({top:0, behavior:'smooth'});
+  updateProgress();
+}
+function updateProgress(){
+  const q = MCQ.quiz ? scoreMCQ('quiz') : {c:0,n:0,t:16};
+  $('p-seen').textContent = seen.size + '/5';
+  $('p-quiz').textContent = q.c + '/' + q.t;
+  $('p-bar').style.width = ((seen.size/5)*60 + (q.n/q.t)*40) + '%';
+}
+document.addEventListener('keydown', e => {
+  const tag = (e.target.tagName || '').toUpperCase();
+  if(tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+  if(e.key === 'ArrowRight'){ goTo(cur+1); }
+  else if(e.key === 'ArrowLeft'){ goTo(cur-1); }
+});
+
+/* ======================= TRÌNH CHẠY TỪNG BƯỚC ======================= */
+function makePlayer(cfg){
+  const p = { i:-1, timer:null, playing:false,
+    go(i){ const n = cfg.count(); if(!n) return; p.i = Math.max(0, Math.min(i, n-1)); cfg.render(p.i); p.ui(); },
+    next(){ if(p.i < cfg.count()-1) p.go(p.i+1); },
+    prev(){ if(p.i > 0) p.go(p.i-1); },
+    toggle(){ p.playing ? p.pause() : p.play(); },
+    play(){ if(p.i >= cfg.count()-1) { cfg.clear(); p.i = -1; } p.playing = true; p.ui();
+      const tick = () => { if(!p.playing) return; if(p.i < cfg.count()-1){ p.go(p.i+1); p.timer = setTimeout(tick, cfg.delay()); } else { p.playing = false; p.ui(); } };
+      tick(); },
+    pause(){ p.playing = false; if(p.timer){ clearTimeout(p.timer); p.timer = null; } p.ui(); },
+    reset(){ p.pause(); p.i = -1; cfg.clear(); p.ui(); },
+    ui(){ cfg.ui && cfg.ui(p); }
+  };
+  return p;
+}
+
+/* ======================= 1.2 QUY TẮC IF ... ELSE ======================= */
+const ifRules = [
+  {
+    title: '① Câu lệnh if và if ... else là một câu lệnh đơn (Slide 6)',
+    desc: 'Về mặt ngữ pháp C, cả khối <code>if (...) ... else ...</code> được coi là một câu lệnh đơn duy nhất. Vì vậy, nó có thể nằm gọn bên trong một nhánh <code>if</code> hoặc <code>else</code> khác mà không nhất thiết phải bọc thêm cặp ngoặc nhọn <code>{ }</code>.',
+    leftTitle: 'Hợp lệ dù không có { } bao ngoài if',
+    leftCode: `<span class="k">if</span> (a != <span class="nu">0</span>)\n    <span class="k">if</span> (b &gt; <span class="nu">0</span>)\n        printf(<span class="s">"a != 0 va b &gt; 0"</span>);\n    <span class="k">else</span>\n        printf(<span class="s">"a != 0 va b &lt;= 0"</span>);`,
+    rightTitle: 'Nên dùng { } để code dễ đọc, tránh nhầm lẫn',
+    rightCode: `<span class="k">if</span> (a != <span class="nu">0</span>) {\n    <span class="k">if</span> (b &gt; <span class="nu">0</span>)\n        printf(<span class="s">"a != 0 va b &gt; 0"</span>);\n    <span class="k">else</span>\n        printf(<span class="s">"a != 0 va b &lt;= 0"</span>);\n}`
+  },
+  {
+    title: '② Quy tắc ghép cặp: else tương ứng với if gần nó nhất (Slide 7)',
+    desc: 'Trình biên dịch C <b>không dựa vào thụt đầu dòng</b> để hiểu code! Một từ khóa <code>else</code> luôn tự động ghép cặp với câu lệnh <code>if</code> gần nhất phía trên mà chưa có <code>else</code>.',
+    leftTitle: 'Bẫy thụt dòng đánh lừa mắt người',
+    leftCode: `<span class="k">if</span> (a != <span class="nu">0</span>)\n    <span class="k">if</span> (b &gt; <span class="nu">0</span>)\n        printf(<span class="s">"a != 0 va b &gt; 0"</span>);\n<span class="k">else</span> <span class="c">// C hiểu là else của if (b &gt; 0), KHÔNG phải if (a != 0)!</span>\n    printf(<span class="s">"..."</span>);`,
+    rightTitle: 'Muốn else thuộc if ngoài → dùng { }',
+    rightCode: `<span class="k">if</span> (a != <span class="nu">0</span>) {\n    <span class="k">if</span> (b &gt; <span class="nu">0</span>)\n        printf(<span class="s">"a != 0 va b &gt; 0"</span>);\n} <span class="k">else</span> {\n    printf(<span class="s">"a == 0"</span>); <span class="c">// Lúc này else thuộc if (a != 0)</span>\n}`
+  },
+  {
+    title: '③ Nên dùng else để loại trừ các trường hợp rời nhau (Slide 8)',
+    desc: 'Khi xét các điều kiện loại trừ lẫn nhau (ví dụ xét dấu của <code>delta</code>: <code>&lt; 0</code>, <code>== 0</code>, <code>&gt; 0</code>), dùng <code>else if ... else</code> giúp chương trình <b>dừng kiểm tra ngay khi tìm thấy nhánh đúng</b>.',
+    leftTitle: 'Cách viết kém tối ưu (3 lệnh if độc lập)',
+    leftCode: `<span class="k">if</span> (delta &lt; <span class="nu">0</span>)  printf(<span class="s">"PT vo nghiem"</span>);\n<span class="k">if</span> (delta == <span class="nu">0</span>) printf(<span class="s">"PT co nghiem kep"</span>);\n<span class="k">if</span> (delta &gt; <span class="nu">0</span>)  printf(<span class="s">"PT co 2 nghiem"</span>);\n<span class="c">// Dù delta &lt; 0 đã đúng, máy vẫn kiểm tra tiếp 2 if sau!</span>`,
+    rightTitle: 'Cách viết chuẩn (Slide 8 khuyến nghị)',
+    rightCode: `<span class="k">if</span> (delta &lt; <span class="nu">0</span>)\n    printf(<span class="s">"PT vo nghiem"</span>);\n<span class="k">else if</span> (delta == <span class="nu">0</span>) <span class="c">// chắc chắn delta &gt;= 0</span>\n    printf(<span class="s">"PT co nghiem kep"</span>);\n<span class="k">else</span>               <span class="c">// chắc chắn delta &gt; 0</span>\n    printf(<span class="s">"PT co 2 nghiem"</span>);`
+  },
+  {
+    title: '④ Không được thêm dấu chấm phẩy ; ngay sau điều kiện của if (Slide 9)',
+    desc: 'Dấu chấm phẩy <code>;</code> trong C là một <b>câu lệnh rỗng</b>. Nếu đặt <code>;</code> ngay sau <code>if (a != 0);</code>, câu lệnh <code>if</code> kết thúc tại đó và lệnh <code>printf</code> phía sau sẽ <b>luôn luôn chạy</b> bất kể điều kiện đúng hay sai!',
+    leftTitle: '✘ SAI LOGIC (Slide 9)',
+    leftCode: `<span class="ty">int</span> a = <span class="nu">0</span>;\n<span class="k">if</span> (a != <span class="nu">0</span>)<span class="err-hl">;</span> <span class="c">// if kết thúc tại dấu ;</span>\n    printf(<span class="s">"a khac 0."</span>); <span class="c">// VẪN IN RA dù a = 0!</span>`,
+    rightTitle: '✔ VIẾT ĐÚNG',
+    rightCode: `<span class="ty">int</span> a = <span class="nu">0</span>;\n<span class="k">if</span> (a != <span class="nu">0</span>)\n    printf(<span class="s">"a khac 0."</span>); <span class="c">// Không in gì khi a = 0</span>`
+  }
+];
+function showIfRule(idx){
+  document.querySelectorAll('#if-rules-tabs .subtab').forEach((b,i) => b.classList.toggle('on', i===idx));
+  const r = ifRules[idx], p = $('if-rule-panel');
+  p.innerHTML = `<div class="box white"><h4 style="color:var(--red)">${r.title}</h4><p style="margin:0 0 14px">${r.desc}</p>
+    <div class="grid g2">
+      <div><div style="font-weight:700;font-size:.86rem;color:var(--muted);margin-bottom:6px">${r.leftTitle}</div><div class="code">${r.leftCode.split('\n').map(l=>`<div class="ln">${l}</div>`).join('')}</div></div>
+      <div><div style="font-weight:700;font-size:.86rem;color:var(--green);margin-bottom:6px">${r.rightTitle}</div><div class="code">${r.rightCode.split('\n').map(l=>`<div class="ln">${l}</div>`).join('')}</div></div>
+    </div></div>`;
+  p.classList.remove('fade'); void p.offsetWidth; p.classList.add('fade');
+}
+
+/* ======================= 1.3 LAB PHƯƠNG TRÌNH BẬC NHẤT ======================= */
+let linSteps = [];
+function linBuild(){
+  const a = parseInt($('lin-a').value, 10), b = parseInt($('lin-b').value, 10);
+  if(isNaN(a) || isNaN(b)) return [];
+  const S = [];
+  S.push({d:`Khai báo biến nguyên a, b và nhập a = ${a}, b = ${b}.`, ln:['lc-3','lc-4']});
+  S.push({d:`Kiểm tra if (a == 0): ${a} == 0 là ${a===0 ? 'ĐÚNG → vào nhánh if trong' : 'SAI → nhảy xuống nhánh else (dòng 8)'}.`, ln:['lc-5']});
+  if(a === 0){
+    S.push({d:`Kiểm tra if (b == 0): ${b} == 0 là ${b===0 ? 'ĐÚNG' : 'SAI'}.`, ln:['lc-6']});
+    if(b === 0){
+      S.push({d:`Xuất kết quả: "PT vo so nghiem".`, ln:['lc-6'], out:'PT vo so nghiem', cls:'inf'});
+    } else {
+      S.push({d:`Nhảy sang nhánh else (dòng 7) → Xuất: "PT vo nghiem".`, ln:['lc-7'], out:'PT vo nghiem', cls:'none'});
+    }
+  } else {
+    const x = -b / a;
+    S.push({d:`Thực hiện nhánh else (dòng 8–9): ép kiểu -(float)${b} / ${a} = ${x.toFixed(6)}.`, ln:['lc-8','lc-9'], out:`PT co nghiem x = ${x.toFixed(6)}`, cls:'one'});
+  }
+  S.push({d:'Kết thúc hàm main() với return 0.', ln:['lc-10']});
+  return S;
+}
+function linClear(){
+  for(let i=1;i<=10;i++){ const el=$('lc-'+i); if(el) el.classList.remove('on'); }
+  $('lin-msg').textContent = 'Sẵn sàng. Bấm "Bước tiếp" để chạy từng lệnh.';
+  $('lin-stp').textContent = '0/' + linSteps.length;
+  const o = $('lin-out'); o.textContent = 'Output: chưa có'; o.className = 'badge-out';
+}
+function linRender(i){
+  for(let k=1;k<=10;k++){ const el=$('lc-'+k); if(el) el.classList.remove('on'); }
+  const s = linSteps[i];
+  s.ln.forEach(id => { const el=$(id); if(el) el.classList.add('on'); });
+  $('lin-msg').textContent = s.d;
+  $('lin-stp').textContent = 'Bước ' + (i+1) + '/' + linSteps.length;
+  let last = null; for(let k=0;k<=i;k++) if(linSteps[k].out) last = linSteps[k];
+  const o = $('lin-out');
+  if(last){ o.textContent = 'Output: ' + last.out; o.className = 'badge-out ' + last.cls; }
+  else { o.textContent = 'Output: chưa có'; o.className = 'badge-out'; }
+}
+const linP = makePlayer({ count: () => linSteps.length, render: linRender, clear: linClear, delay: () => 950,
+  ui: p => { $('lin-play').textContent = p.playing ? '⏸ Tạm dừng' : '▶ Chạy tự động'; } });
+function linRebuild(){ linSteps = linBuild(); linP.reset(); }
+function linPreset(a, b){ $('lin-a').value = a; $('lin-b').value = b; linRebuild(); linP.play(); }
+
+/* ======================= 2.2 SIMULATOR SWITCH ======================= */
+let swMode = 0;
+function setSwMode(m){
+  swMode = m;
+  [0,1,2].forEach(i => $('sw-m'+i).classList.toggle('active', i===m));
+  runSwitchSim();
+}
+function setSwA(v){ $('sw-a').value = v; runSwitchSim(); }
+function runSwitchSim(){
+  const a = parseInt($('sw-a').value, 10);
+  if(swMode === 0){
+    $('sw-ref').textContent = 'Slide 13';
+    $('sw-code').innerHTML = [
+      `<span class="k">switch</span> (a) {`,
+      `    <span class="k">case</span> <span class="nu">1</span>: printf(<span class="s">"Mot"</span>); <span class="k">break</span>;`,
+      `    <span class="k">case</span> <span class="nu">2</span>: printf(<span class="s">"Hai"</span>); <span class="k">break</span>;`,
+      `    <span class="k">case</span> <span class="nu">3</span>: printf(<span class="s">"Ba"</span>);  <span class="k">break</span>;`,
+      `    <span class="k">default</span>: printf(<span class="s">"Ko biet doc"</span>);`,
+      `}`
+    ].map(l=>`<div class="ln">${l}</div>`).join('');
+    let out = 'Ko biet doc', exp = `Vì <code>a = ${isNaN(a)?'?':a}</code> không khớp với 1, 2 hay 3 nên nhảy vào nhánh <code>default</code>.`;
+    if(a===1){ out='Mot'; exp='Khớp <code>case 1</code> → in <code>"Mot"</code> → gặp <code>break;</code> và thoát ngay khỏi <code>switch</code>.'; }
+    else if(a===2){ out='Hai'; exp='Khớp <code>case 2</code> → in <code>"Hai"</code> → gặp <code>break;</code> và thoát ngay khỏi <code>switch</code>.'; }
+    else if(a===3){ out='Ba'; exp='Khớp <code>case 3</code> → in <code>"Ba"</code> → gặp <code>break;</code> và thoát ngay khỏi <code>switch</code>.'; }
+    $('sw-out').textContent = out;
+    $('sw-exp').innerHTML = `<h4>Giải thích:</h4><p style="margin:0">${exp}</p>`;
+  } else if(swMode === 1){
+    $('sw-ref').textContent = 'Slide 16';
+    $('sw-code').innerHTML = [
+      `<span class="k">switch</span> (a) {`,
+      `    <span class="k">case</span> <span class="nu">1</span>: printf(<span class="s">"Mot"</span>); <span class="c">// thiếu break!</span>`,
+      `    <span class="k">case</span> <span class="nu">2</span>: printf(<span class="s">"Hai"</span>); <span class="c">// thiếu break!</span>`,
+      `    <span class="k">case</span> <span class="nu">3</span>: printf(<span class="s">"Ba"</span>);  <span class="c">// thiếu break!</span>`,
+      `}`
+    ].map(l=>`<div class="ln">${l}</div>`).join('');
+    let out = '(Không in gì cả)', exp = `Không có <code>default</code> và <code>a = ${isNaN(a)?'?':a}</code> không khớp case nào nên thoát luôn.`;
+    if(a===1){ out='MotHaiBa'; exp='Nhảy vào <code>case 1</code>, do không có <code>break;</code> nên chạy trượt luôn qua <code>case 2</code> và <code>case 3</code>!'; }
+    else if(a===2){ out='HaiBa'; exp='Nhảy vào <code>case 2</code>, in <code>"Hai"</code> rồi trượt tiếp xuống <code>case 3</code> in thêm <code>"Ba"</code>!'; }
+    else if(a===3){ out='Ba'; exp='Nhảy vào <code>case 3</code>, in <code>"Ba"</code> rồi gặp dấu <code>}</code> kết thúc <code>switch</code>.'; }
+    $('sw-out').textContent = out;
+    $('sw-exp').innerHTML = `<h4 style="color:var(--rose)">Hiện tượng rơi xuyên (Fall-through):</h4><p style="margin:0">${exp}</p>`;
+  } else {
+    $('sw-ref').textContent = 'Slide 18';
+    $('sw-code').innerHTML = [
+      `<span class="k">switch</span> (a) {`,
+      `    <span class="k">case</span> <span class="nu">1</span>:`,
+      `    <span class="k">case</span> <span class="nu">3</span>: printf(<span class="s">"So le"</span>); <span class="k">break</span>;`,
+      `    <span class="k">case</span> <span class="nu">2</span>:`,
+      `    <span class="k">case</span> <span class="nu">4</span>: printf(<span class="s">"So chan"</span>); <span class="k">break</span>;`,
+      `}`
+    ].map(l=>`<div class="ln">${l}</div>`).join('');
+    let out = '(Không in gì cả)', exp = `<code>a = ${isNaN(a)?'?':a}</code> nằm ngoài phạm vi 1..4.`;
+    if(a===1 || a===3){ out='So le'; exp=`Cả <code>case 1</code> và <code>case 3</code> đều rơi về chung lệnh in <code>"So le"</code> rồi mới gặp <code>break;</code>.`; }
+    else if(a===2 || a===4){ out='So chan'; exp=`Cả <code>case 2</code> và <code>case 4</code> đều rơi về chung lệnh in <code>"So chan"</code> rồi mới gặp <code>break;</code>.`; }
+    $('sw-out').textContent = out;
+    $('sw-exp').innerHTML = `<h4 style="color:var(--green)">Tận dụng bỏ break để gộp case:</h4><p style="margin:0">${exp}</p>`;
+  }
+}
+
+/* ======================= 3.2 LAB FOR TÍNH TỔNG ======================= */
+let forSteps = [];
+function forBuild(){
+  const n = parseInt($('for-n').value, 10);
+  if(isNaN(n) || n < 0 || n > 15) return [];
+  const S = []; let tong = 0, rows = [];
+  S.push({d:`Nhập n = ${n}.`, ln:['fc-1','fc-2'], rows:[]});
+  rows.push({it:'Khởi tạo', dem:'—', cond:'—', tong:0, op:'tong = 0'});
+  S.push({d:'Gán tong = 0 trước khi vào vòng lặp.', ln:['fc-3'], rows:rows.slice()});
+  for(let dem = 1; dem <= n; dem++){
+    rows.push({it:`Lần ${dem}`, dem, cond:`${dem} <= ${n} (Đ)`, tong, op:`Kiểm tra điều kiện ĐÚNG`});
+    S.push({d:`Kiểm tra dem <= n: ${dem} <= ${n} là ĐÚNG → vào thân vòng lặp.`, ln:['fc-4'], rows:rows.slice()});
+    tong += dem;
+    rows[rows.length-1] = {it:`Lần ${dem}`, dem, cond:`${dem} <= ${n} (Đ)`, tong, op:`tong = ${tong-dem} + ${dem} = ${tong}`};
+    S.push({d:`Cộng dồn: tong = tong + dem = ${tong}. Sau đó tăng dem++ thành ${dem+1}.`, ln:['fc-5'], rows:rows.slice()});
+  }
+  rows.push({it:'Dừng', dem:n+1, cond:`${n+1} <= ${n} (S)`, tong, op:'Thoát vòng lặp for'});
+  S.push({d:`Kiểm tra dem <= n: ${n+1} <= ${n} là SAI → thoát vòng lặp.`, ln:['fc-4'], rows:rows.slice()});
+  S.push({d:`In kết quả: Tong ${n} so dau tien la: ${tong}.`, ln:['fc-6'], rows:rows.slice(), out:`Tong = ${tong}`});
+  return S;
+}
+function forClear(){
+  for(let i=1;i<=6;i++) $('fc-'+i).classList.remove('on');
+  $('for-trace').innerHTML = '';
+  $('for-msg').textContent = 'Sẵn sàng. Bấm "Bước tiếp" để bắt đầu.';
+  $('for-stp').textContent = '0/' + forSteps.length;
+  const o = $('for-out'); o.textContent = 'Output: chưa có'; o.className = 'badge-out';
+}
+function forRender(i){
+  for(let k=1;k<=6;k++) $('fc-'+k).classList.remove('on');
+  const s = forSteps[i];
+  s.ln.forEach(id => $(id).classList.add('on'));
+  $('for-msg').textContent = s.d;
+  $('for-stp').textContent = 'Bước ' + (i+1) + '/' + forSteps.length;
+  $('for-trace').innerHTML = s.rows.map((r,idx)=>`<tr class="${idx===s.rows.length-1?'last':''}"><td>${r.it}</td><td class="mono">${r.dem}</td><td class="mono">${r.cond}</td><td class="mono">${r.tong}</td><td class="op">${r.op}</td></tr>`).join('');
+  const o = $('for-out');
+  if(s.out){ o.textContent = 'Output: ' + s.out; o.className = 'badge-out one'; }
+  else { o.textContent = 'Output: chưa có'; o.className = 'badge-out'; }
+}
+const forP = makePlayer({ count: () => forSteps.length, render: forRender, clear: forClear, delay: () => 850,
+  ui: p => { $('for-play').textContent = p.playing ? '⏸ Tạm dừng' : '▶ Chạy tự động'; } });
+function forRebuild(){ forSteps = forBuild(); forP.reset(); }
+function setForN(v){ $('for-n').value = v; forRebuild(); forP.play(); }
+
+/* ======================= 3.3 WHILE VS DO...WHILE ======================= */
+function runWhileDemo(arr){
+  const valid = arr.slice(0, arr.indexOf(0));
+  $('w-sim-out').innerHTML = `<b>Dãy nhập:</b> <code>${arr.join(', ')}</code><br>
+    • <code>scanf</code> đầu tiên đọc <code>k = ${arr[0]}</code>.<br>
+    • Vòng lặp <code>while (k != 0)</code> chạy đúng <b>${valid.length} lần</b>${valid.length===0?' (0 lần vì k = 0 ngay đầu!)':''}.<br>
+    • Kết quả in ra: <b style="color:var(--green)">So luong: ${valid.length}</b>`;
+  $('dw-sim-out').innerHTML = `<b>Dãy nhập:</b> <code>${arr.join(', ')}</code><br>
+    • Thân <code>do { ... }</code> luôn chạy trước khi kiểm tra <code>k != 0</code>.<br>
+    • Số lần thực hiện thân vòng lặp: <b>${valid.length + 1} lần</b> (tính cả lần nhập số <code>0</code>).<br>
+    • Phải lấy <code>dem - 1</code> để được kết quả: <b style="color:var(--green)">So luong: ${valid.length}</b>`;
+}
+
+/* ======================= 4.1 BREAK VS CONTINUE ======================= */
+function showBC(m){
+  [0,1,2].forEach(i => $('bc-'+i).classList.toggle('active', i===m));
+  if(m === 0){
+    $('bc-term').textContent = 'Bat dau 1\nBat dau 2\nBat dau 3\nBat dau 4\nChao ban\nBat dau 5\nChao ban';
+    $('bc-desc').innerHTML = '<h4>Dùng <code>if (i &lt; 4) continue;</code> (Slide 37)</h4><p style="margin:0">Với <code>i = 1, 2, 3</code>: sau khi in <code>Bat dau i</code>, lệnh <code>continue;</code> bỏ qua dòng <code>printf("\\nChao ban");</code> và chuyển thẳng sang <code>i++</code>. Từ <code>i = 4, 5</code> điều kiện sai nên in cả hai dòng.</p>';
+  } else if(m === 1){
+    $('bc-term').textContent = 'Bat dau 1';
+    $('bc-desc').innerHTML = '<h4 style="color:var(--rose)">Đổi thành <code>if (i &lt; 4) break;</code></h4><p style="margin:0">Ngay lượt đầu tiên <code>i = 1</code>: in <code>Bat dau 1</code>, gặp <code>1 &lt; 4</code> đúng nên chạy <code>break;</code> — thoát hẳn khỏi vòng lặp <code>for</code> luôn!</p>';
+  } else {
+    $('bc-term').textContent = 'Bat dau 1\nChao ban\nBat dau 2\nChao ban\nBat dau 3\nChao ban\nBat dau 4\nChao ban\nBat dau 5\nChao ban';
+    $('bc-desc').innerHTML = '<h4>Bỏ hẳn dòng <code>if</code></h4><p style="margin:0">Cả 5 lượt từ <code>i = 1</code> đến <code>5</code> đều chạy tuần tự cả hai câu lệnh <code>printf</code>.</p>';
+  }
+}
+
+/* ======================= 4.2 KHO BÀI TẬP THỰC HÀNH ======================= */
+const exercises = [
+  // Nhóm A: Rẽ nhánh (Slides 20-22)
+  [
+    {t:'Bài 1 (Slide 20): Nhập một số nguyên. Đọc giá trị bằng chữ nếu từ 1 đến 9, ngược lại báo không đọc được.',
+     hint:'Dùng cấu trúc switch(n) với 9 nhánh case 1..9 và nhánh default.',
+     code:`#include <stdio.h>\nint main() {\n    int n;\n    printf("Nhap so nguyen: "); scanf("%d", &n);\n    switch (n) {\n        case 1: printf("Mot"); break;\n        case 2: printf("Hai"); break;\n        case 3: printf("Ba"); break;\n        case 4: printf("Bon"); break;\n        case 5: printf("Nam"); break;\n        case 6: printf("Sau"); break;\n        case 7: printf("Bay"); break;\n        case 8: printf("Tam"); break;\n        case 9: printf("Chin"); break;\n        default: printf("Khong doc duoc");\n    }\n    return 0;\n}`},
+    {t:'Bài 2 (Slide 20): Nhập một chữ cái. Nếu là chữ thường thì đổi sang chữ hoa, ngược lại đổi sang chữ hoa → thường.',
+     hint:'Trong bảng mã ASCII, khoảng cách giữa chữ thường và chữ hoa là 32 (\'a\' - \'A\' = 32).',
+     code:`#include <stdio.h>\nint main() {\n    char c;\n    printf("Nhap chu cai: "); scanf("%c", &c);\n    if (c >= 'a' && c <= 'z')\n        printf("Chu hoa: %c", c - 32);\n    else if (c >= 'A' && c <= 'Z')\n        printf("Chu thuong: %c", c + 32);\n    else\n        printf("Khong phai chu cai!");\n    return 0;\n}`},
+    {t:'Bài 3 (Slide 20): Giải phương trình bậc nhất ax + b = 0.',
+     hint:'Xét a == 0 (chia 2 trường hợp b == 0 và b != 0) và a != 0 (ép kiểu -(float)b/a).',
+     code:`#include <stdio.h>\nint main() {\n    float a, b;\n    printf("Nhap a, b: "); scanf("%f%f", &a, &b);\n    if (a == 0)\n        printf(b == 0 ? "Vo so nghiem" : "Vo nghiem");\n    else\n        printf("Nghiem x = %.2f", -b / a);\n    return 0;\n}`},
+    {t:'Bài 4 (Slide 20): Giải phương trình bậc hai ax² + bx + c = 0.',
+     hint:'Nếu a == 0 thì quay về giải bậc nhất bx + c = 0; nếu a != 0 thì tính delta = b*b - 4*a*c.',
+     code:`#include <stdio.h>\n#include <math.h>\nint main() {\n    float a, b, c, d;\n    printf("Nhap a, b, c: "); scanf("%f%f%f", &a, &b, &c);\n    if (a == 0) {\n        if (b == 0) printf(c == 0 ? "Vo so nghiem" : "Vo nghiem");\n        else printf("Nghiem don x = %.2f", -c / b);\n    } else {\n        d = b*b - 4*a*c;\n        if (d < 0) printf("Vo nghiem");\n        else if (d == 0) printf("Nghiem kep x = %.2f", -b / (2*a));\n        else printf("x1 = %.2f, x2 = %.2f", (-b+sqrt(d))/(2*a), (-b-sqrt(d))/(2*a));\n    }\n    return 0;\n}`},
+    {t:'Bài 5 (Slide 21): Nhập 4 số nguyên a, b, c, d. Tìm giá trị nhỏ nhất (min).',
+     hint:'Gán min = a, sau đó lần lượt so sánh min với b, c, d.',
+     code:`#include <stdio.h>\nint main() {\n    int a, b, c, d, min;\n    scanf("%d%d%d%d", &a, &b, &c, &d);\n    min = a;\n    if (b < min) min = b;\n    if (c < min) min = c;\n    if (d < min) min = d;\n    printf("Min = %d", min);\n    return 0;\n}`},
+    {t:'Bài 6 (Slide 21): Nhập 4 số nguyên a, b, c, d. Sắp xếp theo thứ tự tăng dần.',
+     hint:'Dùng biến tạm t để hoán đổi từng cặp (a,b), (a,c), (a,d), rồi (b,c), (b,d), rồi (c,d).',
+     code:`#include <stdio.h>\nint main() {\n    int a, b, c, d, t;\n    scanf("%d%d%d%d", &a, &b, &c, &d);\n    if (a > b) { t=a; a=b; b=t; }\n    if (a > c) { t=a; a=c; c=t; }\n    if (a > d) { t=a; a=d; d=t; }\n    if (b > c) { t=b; b=c; c=t; }\n    if (b > d) { t=b; b=d; d=t; }\n    if (c > d) { t=c; c=d; d=t; }\n    printf("Tang dan: %d %d %d %d", a, b, c, d);\n    return 0;\n}`},
+    {t:'Bài 7 (Slide 21): Tính tiền taxi theo bậc thang: 1km đầu 15.000đ; km 2–5 giá 13.500đ; từ km 6 giá 11.000đ; trên 120km giảm 10%.',
+     hint:'Chia 3 khoảng km <= 1, km <= 5, km > 5 rồi kiểm tra điều kiện km > 120 để nhân 0.9.',
+     code:`#include <stdio.h>\nint main() {\n    float km, tien = 0;\n    printf("Nhap so km: "); scanf("%f", &km);\n    if (km <= 1) tien = km * 15000;\n    else if (km <= 5) tien = 15000 + (km - 1) * 13500;\n    else tien = 15000 + 4 * 13500 + (km - 5) * 11000;\n    if (km > 120) tien *= 0.9;\n    printf("Tien taxi: %.0f VND", tien);\n    return 0;\n}`},
+    {t:'Bài 8 (Slide 22): Nhập tháng và năm. Cho biết tháng đó có bao nhiêu ngày.',
+     hint:'Năm nhuận là năm chia hết cho 400 HOẶC (chia hết cho 4 và không chia hết cho 100).',
+     code:`#include <stdio.h>\nint main() {\n    int m, y;\n    printf("Nhap thang, nam: "); scanf("%d%d", &m, &y);\n    switch (m) {\n        case 1: case 3: case 5: case 7: case 8: case 10: case 12:\n            printf("31 ngay"); break;\n        case 4: case 6: case 9: case 11:\n            printf("30 ngay"); break;\n        case 2:\n            if ((y%400==0) || (y%4==0 && y%100!=0)) printf("29 ngay");\n            else printf("28 ngay");\n            break;\n        default: printf("Thang khong hop le");\n    }\n    return 0;\n}`},
+    {t:'Bài 9 (Slide 22): Nhập 3 cạnh a, b, c. Kiểm tra có tạo thành tam giác không và là tam giác gì?',
+     hint:'Điều kiện tam giác: a+b>c, a+c>b, b+c>a (và các cạnh > 0). Sau đó xét đều, cân, vuông.',
+     code:`#include <stdio.h>\nint main() {\n    float a, b, c;\n    scanf("%f%f%f", &a, &b, &c);\n    if (a>0 && b>0 && c>0 && a+b>c && a+c>b && b+c>a) {\n        if (a==b && b==c) printf("Tam giac deu");\n        else if (a==b || b==c || a==c) printf("Tam giac can");\n        else if (a*a+b*b==c*c || a*a+c*c==b*b || b*b+c*c==a*a) printf("Tam giac vuong");\n        else printf("Tam giac thuong");\n    } else printf("Khong phai tam giac");\n    return 0;\n}`}
+  ],
+  // Nhóm B: Vòng lặp (Slides 38-39)
+  [
+    {t:'Bài 1 (Slide 38): Nhập số nguyên dương n. Kiểm tra: (a) đối xứng, (b) chính phương, (c) nguyên tố, (d) chữ số max/min, (e) các chữ số có tăng dần/giảm dần?',
+     hint:'Tách từng chữ số từ phải sang trái bằng phép chia lấy dư n % 10 và chia nguyên n /= 10.',
+     code:`#include <stdio.h>\n#include <math.h>\nint main() {\n    int n, temp, dao = 0, maxD = 0, minD = 9;\n    printf("Nhap n > 0: "); scanf("%d", &n);\n    temp = n;\n    while (temp > 0) {\n        int d = temp % 10;\n        dao = dao * 10 + d;\n        if (d > maxD) maxD = d;\n        if (d < minD) minD = d;\n        temp /= 10;\n    }\n    printf("a) Doi xung: %s\\n", dao == n ? "Co" : "Khong");\n    int k = sqrt(n);\n    printf("b) Chinh phuong: %s\\n", k*k == n ? "Co" : "Khong");\n    int nt = n >= 2;\n    for (int i = 2; i <= sqrt(n); i++) if (n % i == 0) { nt = 0; break; }\n    printf("c) Nguyen to: %s\\n", nt ? "Co" : "Khong");\n    printf("d) Chu so Max = %d, Min = %d\\n", maxD, minD);\n    return 0;\n}`},
+    {t:'Bài 2 (Slide 39): Nhập số nguyên dương n. Tính 5 tổng: S1 = 1+..+n; S2 = 1²+..+n²; S3 = 1+1/2+..+1/n; S4 = n!; S5 = 1!+2!+..+n!.',
+     hint:'Dùng một vòng lặp for từ i = 1 đến n, duy trì biến giai thừa gt *= i để tính cả S4 và cộng dồn vào S5.',
+     code:`#include <stdio.h>\nint main() {\n    int n;\n    long s1=0, s2=0, gt=1, s5=0;\n    double s3 = 0;\n    printf("Nhap n: "); scanf("%d", &n);\n    for (int i = 1; i <= n; i++) {\n        s1 += i;\n        s2 += (long)i * i;\n        s3 += 1.0 / i;\n        gt *= i;\n        s5 += gt;\n    }\n    printf("S1=%ld, S2=%ld, S3=%.4lf, S4=%ld, S5=%ld", s1, s2, s3, gt, s5);\n    return 0;\n}`},
+    {t:'Bài 3 (Slide 39): Nhập 3 số nguyên a, b và n (a, b < n). Tính tổng các số nguyên dương < n chia hết cho a nhưng không chia hết cho b.',
+     hint:'Duyệt i từ 1 đến n - 1, kiểm tra điều kiện (i % a == 0 && i % b != 0).',
+     code:`#include <stdio.h>\nint main() {\n    int a, b, n, tong = 0;\n    scanf("%d%d%d", &a, &b, &n);\n    for (int i = 1; i < n; i++)\n        if (i % a == 0 && i % b != 0)\n            tong += i;\n    printf("Tong = %d", tong);\n    return 0;\n}`},
+    {t:'Bài 4 (Slide 39): Tính tổng các số nguyên tố nhỏ hơn n (0 < n < 50000).',
+     hint:'Duyệt x từ 2 đến n - 1; với mỗi x kiểm tra ước từ 2 đến sqrt(x), nếu không có ước nào thì cộng x vào tổng.',
+     code:`#include <stdio.h>\n#include <math.h>\nint main() {\n    int n;\n    long long tong = 0;\n    scanf("%d", &n);\n    for (int x = 2; x < n; x++) {\n        int nt = 1;\n        for (int i = 2; i <= sqrt(x); i++)\n            if (x % i == 0) { nt = 0; break; }\n        if (nt) tong += x;\n    }\n    printf("Tong cac SNT < %d la: %lld", n, tong);\n    return 0;\n}`}
+  ]
+];
+function showExGroup(g){
+  $('ex-t0').classList.toggle('on', g===0);
+  $('ex-t1').classList.toggle('on', g===1);
+  $('ex-list').innerHTML = exercises[g].map((ex, i) => `
+    <div class="ex-item">
+      <div class="ex-head">
+        <div class="ex-title">${ex.t}</div>
+        <button class="btn sm navy" onclick="toggleSol('sol-${g}-${i}', this)">Xem lời giải mẫu</button>
+      </div>
+      <div class="sub" style="margin-top:6px">💡 <b>Gợi ý:</b> ${ex.hint}</div>
+      <div id="sol-${g}-${i}" class="hidden" style="margin-top:10px">
+        <div class="code">${ex.code.replace(/</g,'&lt;').split('\n').map(l=>`<div class="ln">${l}</div>`).join('')}</div>
+      </div>
+    </div>`).join('');
+}
+function toggleSol(id, btn){
+  const el = $(id); el.classList.toggle('hidden');
+  btn.textContent = el.classList.contains('hidden') ? 'Xem lời giải mẫu' : 'Ẩn lời giải';
+}
+
+/* ======================= TRẮC NGHIỆM ======================= */
+const MCQ = {};
+function setupMCQ(id, qs, onChange){ MCQ[id] = {qs, onChange}; resetMCQ(id); }
+function resetMCQ(id){
+  const s = MCQ[id];
+  s.order = s.qs.map(q => shuffle(q.o.map((t,i) => ({t, ok:i===0}))));
+  s.ans = new Array(s.qs.length).fill(null);
+  $(id).innerHTML = s.qs.map((q,qi) => `<div class="q" id="${id}-q${qi}"></div>`).join('');
+  s.qs.forEach((q,qi) => renderQ(id, qi));
+  if(s.onChange) s.onChange();
+}
+function renderQ(id, qi){
+  const s = MCQ[id], q = s.qs[qi], a = s.ans[qi], done = a !== null;
+  const opts = s.order[qi].map((o,oi) => {
+    let cls = '';
+    if(done){ if(o.ok) cls = 'right'; else if(oi === a) cls = 'wrong'; else cls = 'dim'; }
+    return `<button class="opt ${cls}" ${done?'disabled':''} onclick="pickQ('${id}',${qi},${oi})"><span class="L">${done&&o.ok?'✓':done&&oi===a?'✗':String.fromCharCode(65+oi)}</span><span>${o.t}</span></button>`;
+  }).join('');
+  const good = done && s.order[qi][a].ok;
+  const lvl = q.lv ? `<span class="lvl ${q.lv.split(' ')[0]}">${q.lv}</span>` : '';
+  $(`${id}-q${qi}`).innerHTML = `<div class="qh"><span class="qn">Câu ${qi+1}</span><span>${q.q}</span>${lvl}</div><div class="opts">${opts}</div>
+    ${done ? `<div class="explain ${good?'good':'bad'}"><b>${good?'Chính xác!':'Chưa đúng.'}</b> ${q.e}</div>` : ''}`;
+}
+function pickQ(id, qi, oi){ const s = MCQ[id]; if(s.ans[qi] !== null) return; s.ans[qi] = oi; renderQ(id, qi); if(s.onChange) s.onChange(); }
+function scoreMCQ(id){ const s = MCQ[id]; let c = 0, n = 0; s.ans.forEach((a,i) => { if(a !== null){ n++; if(s.order[i][a].ok) c++; } }); return {c, n, t:s.qs.length}; }
+
+const miniQs = [
+  [ {q:'Khi có nhiều câu lệnh <code>if ... else</code> lồng nhau, <code>else</code> sẽ ghép với:', o:['Câu lệnh if gần nó nhất chưa có else','Câu lệnh if đầu tiên của hàm','Câu lệnh if có cùng mức thụt đầu dòng','Tất cả các câu lệnh if phía trên'], e:'Slide 7: Trình biên dịch C ghép else với if gần nhất chưa có else, không dựa vào thụt dòng.'},
+    {q:'Đoạn code <code>int a = 0; if (a != 0); printf("OK");</code> sẽ in ra gì?', o:['In ra chữ OK','Không in gì cả','Báo lỗi cú pháp','In ra số 0'], e:'Slide 9: Dấu ; sau if(a != 0) kết thúc lệnh if, nên printf("OK") luôn chạy.'},
+    {q:'Để thực hiện 2 câu lệnh trở lên trong nhánh <code>if</code>, ta cần:', o:['Đặt các câu lệnh trong cặp ngoặc nhọn { }','Ngăn cách các câu lệnh bằng dấu phẩy','Viết từ khóa begin ... end','Đặt các câu lệnh trên cùng một dòng'], e:'Slide 5: Khối lệnh gồm nhiều câu lệnh phải bao bởi { }.'} ],
+  [ {q:'Biểu thức trong <code>switch (&lt;BT&gt;)</code> KHÔNG được thuộc kiểu dữ liệu nào?', o:['Số thực (float, double)','Số nguyên (int)','Ký tự (char)','Số nguyên dài (long)'], e:'switch chỉ chấp nhận giá trị nguyên hoặc ký tự.'},
+    {q:'Điều gì xảy ra nếu trong <code>switch</code> không có câu lệnh <code>break;</code> ở cuối các <code>case</code>?', o:['Thực hiện tiếp các lệnh ở các case kế tiếp cho đến khi gặp break hoặc hết switch','Trình biên dịch báo lỗi thiếu break','Tự động thoát khỏi switch sau 1 lệnh','Chương trình bị treo vô tận'], e:'Slide 16: switch nhảy đến case khớp và chạy tiếp xuống dưới cho tới khi gặp break hoặc hết switch.'},
+    {q:'Nhãn dùng cho lệnh <code>goto</code> được viết như thế nào?', o:['Tên nhãn theo sau bởi dấu hai chấm (ví dụ: vaosl:)','Tên nhãn theo sau bởi dấu chấm phẩy','Tên nhãn đặt trong ngoặc kép','Tên nhãn bắt đầu bằng dấu #'], e:'Slide 19: Nhãn được viết như tên biến và có thêm dấu : đứng sau.'} ],
+  [ {q:'Vòng lặp nào bảo đảm thân vòng lặp luôn chạy <b>ít nhất 1 lần</b>?', o:['do ... while','while','for','Cả 3 vòng lặp'], e:'Slide 32: do ... while thực hiện khối lệnh trước rồi mới kiểm tra điều kiện.'},
+    {q:'Trong <code>for (A; B; C)</code>, nếu khuyết phần điều kiện <code>B</code> thì:', o:['Điều kiện luôn được xem là đúng (lặp vô tận nếu không có break)','Trình biên dịch báo lỗi thiếu điều kiện','Vòng lặp chạy 0 lần','Vòng lặp mặc định chạy 10 lần'], e:'Slide 27: Khi không có phần điều kiện, điều kiện luôn đúng.'},
+    {q:'Vòng lặp <code>while (n &lt; 10)</code> sẽ bị lặp vô tận khi nào?', o:['Trong thân vòng lặp không có lệnh nào làm thay đổi giá trị của n','n khởi tạo bằng 0','n khởi tạo bằng 10','Thân vòng lặp có câu lệnh printf'], e:'Slide 31: Trong thân vòng lặp cần có lệnh làm thay đổi giá trị biểu thức điều kiện.'} ],
+  [ {q:'Lệnh <code>continue</code> KHÔNG áp dụng được cho cấu trúc nào?', o:['switch','for','while','do ... while'], e:'Slide 36: Lưu ý continue không áp dụng cho switch.'},
+    {q:'Khi có 2 vòng lặp <code>for</code> lồng nhau, lệnh <code>break;</code> ở vòng trong sẽ:', o:['Thoát khỏi vòng lặp bên trong nhất chứa nó','Thoát khỏi cả 2 vòng lặp','Kết thúc toàn bộ chương trình','Bỏ qua lần lặp hiện tại của vòng ngoài'], e:'Slide 35: Khi có nhiều chu trình lồng nhau, break đưa máy ra khỏi chu trình bên trong nhất chứa nó.'},
+    {q:'Trong ví dụ Slide 37: <code>for(i=1;i&lt;=5;i++){ printf("A"); if(i&lt;4) continue; printf("B"); }</code>, chữ B in mấy lần?', o:['2 lần (khi i = 4 và i = 5)','3 lần','5 lần','0 lần'], e:'Khi i = 1, 2, 3 lệnh continue bỏ qua printf("B"). Chỉ khi i = 4, 5 mới in B.'} ]
+];
+
+const quizQs = [
+  {lv:'Nhớ', q:'Trong ngôn ngữ C, giá trị biểu thức logic nào được xem là <b>Đúng (True)</b>?', o:['Giá trị khác 0','Chỉ duy nhất số 1','Chỉ các số dương > 0','Giá trị bằng 0'], e:'Slides 23, 28: Đúng là != 0, Sai là == 0.'},
+  {lv:'Hiểu', q:'Cho <code>int a = 5, b = -2;</code>. Đoạn code <code>if (a &lt; 0) if (b &lt; 0) printf("1"); else printf("2");</code> in ra gì?', o:['Không in gì cả','In ra 2','In ra 1','Báo lỗi cú pháp'], e:'else ghép với if (b < 0). Vì điều kiện ngoài if (a < 0) sai nên toàn bộ khối bên trong bị bỏ qua.'},
+  {lv:'Vận dụng', q:'Cho <code>int x = 3; if (x = 0) printf("A"); else printf("B");</code>. Kết quả in ra là:', o:['B','A','AB','Lỗi biên dịch'], e:'x = 0 là phép gán cho kết quả bằng 0 (Sai) nên chương trình rẽ sang nhánh else và in B.'},
+  {lv:'Nhớ', q:'Câu lệnh <code>if (a &gt; 0); printf("Duong");</code> mắc lỗi gì?', o:['Thừa dấu chấm phẩy ; ngay sau điều kiện của if','Thiếu cặp ngoặc nhọn { }','Thiếu nhánh else','Sai tên hàm printf'], e:'Slide 9: Không được thêm ; sau điều kiện của if.'},
+  {lv:'Nhớ', q:'Trong cấu trúc <code>switch</code>, các hằng giá trị sau mỗi từ khóa <code>case</code> phải thỏa điều kiện gì?', o:['Phải đôi một khác nhau','Phải sắp xếp theo thứ tự tăng dần','Phải là các số nguyên dương','Phải kết thúc bằng dấu chấm phẩy'], e:'Slide 15: Các giá trị trong mỗi trường hợp phải khác nhau.'},
+  {lv:'Vận dụng', q:'Cho <code>int a = 2; switch(a) { case 1: printf("1"); case 2: printf("2"); case 3: printf("3"); }</code>. Kết quả in ra là:', o:['23','2','123','Không in gì'], e:'Nhảy vào case 2 in "2", do không có break nên rơi xuyên sang case 3 in thêm "3".'},
+  {lv:'Hiểu', q:'Vì sao có thể viết <code>case 1: case 3: printf("So le"); break;</code> trong C?', o:['Vì khi bỏ break, case 1 tự động chạy tiếp xuống lệnh của case 3','Vì C cho phép liệt kê nhiều giá trị trên một case bằng dấu hai chấm','Vì case 1 bị trình biên dịch bỏ qua','Vì 1 và 3 đều là số lẻ nên C tự nhận biết'], e:'Slide 18: Tận dụng tính chất rơi xuyên khi bỏ break để gộp các trường hợp cùng xử lý.'},
+  {lv:'Nhớ', q:'Cú pháp nào đúng cho lệnh nhảy <code>goto</code> trong C?', o:['goto lap; ... lap: printf("Hi");','goto lap: ... lap; printf("Hi");','jump lap; ... lap: printf("Hi");','goto "lap"; ... lap: printf("Hi");'], e:'Slide 19: goto nhan; và nhãn khai báo dạng nhan:.'},
+  {lv:'Nhớ', q:'Vòng lặp nào được gọi là <b>vòng lặp xác định</b> trong Slide 3?', o:['for','while','do ... while','switch'], e:'Slide 3: Vòng lặp xác định for; Vòng lặp không xác định while, do ... while.'},
+  {lv:'Vận dụng', q:'Vòng lặp <code>for (int i = 1; i &lt;= 10; i += 2)</code> thực hiện thân vòng lặp bao nhiêu lần?', o:['5 lần (i = 1, 3, 5, 7, 9)','10 lần','4 lần','6 lần'], e:'i nhận các giá trị 1, 3, 5, 7, 9; đến i = 11 thì 11 <= 10 sai nên dừng.'},
+  {lv:'Vận dụng', q:'Cho <code>int i = 10; while (i &lt; 10) { printf("%d", i); i++; }</code>. Thân vòng lặp chạy mấy lần?', o:['0 lần','1 lần','9 lần','10 lần'], e:'while kiểm tra điều kiện trước: 10 < 10 sai ngay từ đầu nên không chạy lần nào.'},
+  {lv:'Vận dụng', q:'Cho <code>int i = 10; do { printf("%d", i); i++; } while (i &lt; 10);</code>. Kết quả in ra là:', o:['10','Không in gì','1011','Lặp vô tận'], e:'do ... while chạy thân lặp trước (in 10, tăng i = 11) rồi mới kiểm tra 11 < 10 (Sai) nên dừng.'},
+  {lv:'Hiểu', q:'Trong thân vòng lặp <code>for</code>, khi gặp lệnh <code>continue;</code> chương trình sẽ chuyển ngay tới bước nào?', o:['Bước thay đổi điều kiện (biểu thức thứ 3 của for)','Khởi tạo lại biến đếm (biểu thức thứ 1 của for)','Thoát hẳn khỏi vòng lặp for','Câu lệnh đầu tiên bên trong thân vòng lặp'], e:'Slide 36: Trong thân toán tử for, continue chuyển tới bước cập nhật rồi kiểm tra điều kiện.'},
+  {lv:'Hiểu', q:'Điểm khác biệt cốt lõi giữa <code>break</code> và <code>continue</code> trong vòng lặp là:', o:['break chấm dứt toàn bộ vòng lặp, còn continue chỉ bỏ qua phần còn lại của lượt lặp hiện tại','continue chấm dứt vòng lặp, còn break chỉ bỏ qua 1 lượt','break chỉ dùng cho for, continue chỉ dùng cho while','Hai lệnh có chức năng hoàn toàn giống nhau'], e:'Slides 35–36.'},
+  {lv:'Vận dụng', q:'Để kiểm tra năm <code>y</code> có phải năm nhuận hay không, điều kiện logic đúng là:', o:['(y % 400 == 0) || (y % 4 == 0 && y % 100 != 0)','(y % 4 == 0)','(y % 4 == 0) && (y % 100 == 0)','(y % 400 == 0) && (y % 4 == 0)'], e:'Năm nhuận chia hết cho 400 hoặc chia hết cho 4 nhưng không chia hết cho 100.'},
+  {lv:'Vận dụng', q:'Trong bài toán tính tổng các số nguyên tố nhỏ hơn <code>n</code>, vì sao chỉ cần kiểm tra ước <code>i</code> từ <code>2</code> đến <code>sqrt(n)</code>?', o:['Vì nếu n có ước > sqrt(n) thì ắt có ước tương ứng <= sqrt(n), giúp giảm số lần lặp','Vì số nguyên tố luôn nhỏ hơn căn bậc hai của n','Vì hàm sqrt chỉ nhận số nguyên tố','Vì vòng lặp for không chạy quá căn bậc hai'], e:'Slide 35: Thuật toán chuẩn kiểm tra tính nguyên tố duyệt i từ 2 đến sqrt(n).'}
+];
+
+function onQuizChange(){
+  const r = scoreMCQ('quiz');
+  $('quiz-score').textContent = r.c;
+  $('quiz-answered').textContent = `Đã làm ${r.n}/${r.t} câu`;
+  const box = $('quiz-sum');
+  if(r.n === r.t){
+    box.classList.remove('hidden');
+    $('quiz-sum-t').textContent = `Bạn đạt ${r.c}/${r.t} câu đúng`;
+    $('quiz-sum-m').textContent = r.c >= 13 ? 'Xuất sắc! Bạn đã làm chủ toàn bộ cấu trúc điều khiển trong C.'
+      : r.c >= 9 ? 'Khá tốt! Hãy xem lại phần giải thích ở các câu chưa đúng.'
+      : 'Hãy ôn lại các khung Ghi nhớ cuối mỗi phần rồi thử làm lại nhé.';
+  } else box.classList.add('hidden');
+  updateProgress();
+}
+
+/* ======================= LUYỆN TẬP ======================= */
+const matchData = [
+  {k:'In bảng cửu chương từ 1 đến 9', a:'Vòng lặp for (biết trước số lần lặp)'},
+  {k:'Nhập mật khẩu, sai bắt nhập lại ít nhất 1 lần', a:'Vòng lặp do ... while (kiểm tra sau)'},
+  {k:'Đọc từng số cho đến khi gặp số 0 thì dừng', a:'Vòng lặp while (kiểm tra trước)'},
+  {k:'Menu chọn chức năng từ phím 1, 2, 3, 4', a:'Cấu trúc rẽ nhánh switch ... case'},
+  {k:'Kiểm tra điều kiện delta < 0, == 0, > 0', a:'Cấu trúc rẽ nhánh if ... else if ... else'}
+];
+const matchOpts = [
+  'Vòng lặp for (biết trước số lần lặp)',
+  'Vòng lặp do ... while (kiểm tra sau)',
+  'Vòng lặp while (kiểm tra trước)',
+  'Cấu trúc rẽ nhánh switch ... case',
+  'Cấu trúc rẽ nhánh if ... else if ... else'
+];
+function renderMatch(){
+  $('match').innerHTML = matchData.map((m,i) => `<div class="match-row" id="mr-${i}"><b>${m.k}</b>
+    <select id="ms-${i}"><option value="">— chọn cấu trúc —</option>${matchOpts.map(o => `<option>${o}</option>`).join('')}</select><span class="mk" id="mk-${i}"></span></div>`).join('');
+  $('match-res').innerHTML = '';
+}
+function checkMatch(){
+  let c = 0;
+  matchData.forEach((m,i) => { const ok = $('ms-'+i).value === m.a; if(ok) c++;
+    $('mr-'+i).className = 'match-row ' + (ok ? 'good' : 'bad'); $('mk-'+i).textContent = ok ? '✓' : '✗'; });
+  $('match-res').innerHTML = `<div class="result ${c===matchData.length?'good':'bad'}">Đúng ${c}/${matchData.length}. ${c===matchData.length?'Hoàn hảo!':'Gợi ý: xem lại tiêu chí chọn vòng lặp ở Phần 3.'}</div>`;
+}
+
+const predData = [
+  {k:'int s=0; for(int i=1; i<=4; i++) s+=i;', a:'s = 10'},
+  {k:'int a=2; switch(a){ case 2: printf("A"); case 3: printf("B"); }', a:'In ra AB'},
+  {k:'int x=5; if(x<0); printf("Hi");', a:'In ra Hi'},
+  {k:'int i=0; while(i>0) i++;', a:'Chạy 0 lần'}
+];
+const predOpts = ['s = 10', 'In ra AB', 'In ra Hi', 'Chạy 0 lần'];
+function renderPredict(){
+  $('predict').innerHTML = predData.map((m,i) => `<div class="match-row" id="pr-${i}"><code style="font-size:.82rem">${m.k}</code>
+    <select id="ps-${i}"><option value="">— chọn kết quả —</option>${predOpts.map(o => `<option>${o}</option>`).join('')}</select><span class="mk" id="pk-${i}"></span></div>`).join('');
+  $('predict-res').innerHTML = '';
+}
+function checkPredict(){
+  let c = 0;
+  predData.forEach((m,i) => { const ok = $('ps-'+i).value === m.a; if(ok) c++;
+    $('pr-'+i).className = 'match-row ' + (ok ? 'good' : 'bad'); $('pk-'+i).textContent = ok ? '✓' : '✗'; });
+  $('predict-res').innerHTML = `<div class="result ${c===predData.length?'good':'bad'}">Đúng ${c}/${predData.length}. ${c===predData.length?'Rất chính xác!':'Hãy chú ý dấu ; sau if và thiếu break trong switch.'}</div>`;
+}
+
+/* ======================= BẢNG THUẬT NGỮ ======================= */
+const gloss = [
+  ['Cấu trúc điều khiển','Control structure'],['Cấu trúc rẽ nhánh','Branching / Selection'],['Câu lệnh điều kiện','Conditional statement (if)'],
+  ['Lệnh rẽ nhánh đa chiều','Switch statement'],['Nhánh mặc định','Default branch'],['Rơi xuyên (thiếu break)','Fall-through'],
+  ['Nhảy vô điều kiện','Unconditional jump (goto)'],['Nhãn','Label'],['Cấu trúc lặp','Loop / Iteration structure'],
+  ['Vòng lặp xác định','Definite loop (for)'],['Vòng lặp kiểm tra trước','Pre-test loop (while)'],['Vòng lặp kiểm tra sau','Post-test loop (do...while)'],
+  ['Vòng lặp vô tận','Infinite loop'],['Lệnh thoát vòng lặp','Break statement'],['Lệnh bỏ qua lượt lặp','Continue statement'],
+  ['Biểu thức logic','Boolean / Logical expression'],['Lồng nhau','Nested (if / loop)'],['Khối lệnh','Compound statement / Block']
+];
+function renderGloss(){
+  const half = Math.ceil(gloss.length/2), row = g => `<tr><td>${g[0]}</td><td>${g[1]}</td></tr>`, head = '<tr><th>Tiếng Việt</th><th>Tiếng Anh</th></tr>';
+  $('gloss1').innerHTML = head + gloss.slice(0,half).map(row).join('');
+  $('gloss2').innerHTML = head + gloss.slice(half).map(row).join('');
+}
+
+/* ======================= THU GỌN / MỞ TIÊU ĐỀ ======================= */
+function toggleHeader(){
+  const header = document.querySelector('.topbar');
+  const button = document.getElementById('header-toggle');
+  const collapsed = header.classList.toggle('collapsed');
+  button.textContent = collapsed ? 'Mở tiêu đề' : 'Thu gọn tiêu đề';
+  button.setAttribute('aria-expanded', String(!collapsed));
+}
+
+/* ======================= KHỞI TẠO ======================= */
+window.addEventListener('DOMContentLoaded', () => {
+  showIfRule(0);
+  linRebuild();
+  runSwitchSim();
+  forRebuild();
+  runWhileDemo([5, 8, -2, 0]);
+  showBC(0);
+  showExGroup(0);
+  miniQs.forEach((qs,i) => setupMCQ('mc'+i, qs));
+  setupMCQ('quiz', quizQs, onQuizChange);
+  renderMatch(); renderPredict(); renderGloss();
+  goTo(0);
+});
+</script>
+</body>
+</html>
